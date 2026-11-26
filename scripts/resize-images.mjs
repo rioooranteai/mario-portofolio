@@ -5,8 +5,9 @@
 //   node scripts/resize-images.mjs --force  # rebuild everything
 //
 // For public/images/projects/argos/01.webp it writes 01.w640.webp,
-// 01.w1280.webp and 01.w1920.webp next to it. The original stays as is and is
-// still used by the lightbox. Keep WIDTHS in sync with lib/asset.ts.
+// 01.w1280.webp and 01.w1920.webp next to it (a .jpg source gets .jpg copies).
+// The original stays as is and is still used by the lightbox. Keep WIDTHS in
+// sync with lib/asset.ts.
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
@@ -16,13 +17,14 @@ const WIDTHS = [640, 1280, 1920];
 const QUALITY = 78;
 const force = process.argv.includes("--force");
 
-const isVariant = (name) => /\.w\d+\.webp$/.test(name);
+const SOURCE = /\.(webp|jpe?g)$/i;
+const isVariant = (name) => /\.w\d+\.(webp|jpe?g)$/i.test(name);
 
 async function* walk(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) yield* walk(full);
-    else if (entry.name.endsWith(".webp") && !isVariant(entry.name)) yield full;
+    else if (SOURCE.test(entry.name) && !isVariant(entry.name)) yield full;
   }
 }
 
@@ -45,17 +47,18 @@ for await (const src of walk(ROOT)) {
   before += (await stat(src)).size;
 
   for (const w of WIDTHS) {
-    const out = src.replace(/\.webp$/, `.w${w}.webp`);
+    const out = src.replace(SOURCE, (ext) => `.w${w}${ext}`);
     if (!force && (await mtime(out)) >= srcTime) {
       skipped++;
       after += (await stat(out)).size;
       continue;
     }
     // Never upscale: a narrow source just gets re-encoded at its own width.
-    await sharp(src)
-      .resize({ width: Math.min(w, width ?? w), withoutEnlargement: true })
-      .webp({ quality: QUALITY, effort: 6 })
-      .toFile(out);
+    const img = sharp(src).resize({ width: Math.min(w, width ?? w), withoutEnlargement: true });
+    await (/\.webp$/i.test(src)
+      ? img.webp({ quality: QUALITY, effort: 6 })
+      : img.jpeg({ quality: QUALITY + 4, mozjpeg: true })
+    ).toFile(out);
     after += (await stat(out)).size;
     made++;
   }

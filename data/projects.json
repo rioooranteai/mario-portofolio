@@ -89,7 +89,7 @@
     "secondaryTitle": "ArgosAI — Competitive Intelligence System",
     "category": "AI Competitive Intelligence",
     "year": "2026",
-    "thumbnail": "/images/projects/argos/thumbnail.webp",
+    "thumbnail": "/images/projects/argos/thumbnail.jpg",
     "github": "https://github.com/rioooranteai/argos",
     "video": {
       "src": "/images/projects/argos/showcase.mp4",
@@ -117,49 +117,49 @@
     "gallery": [
       {
         "id": "g1",
-        "src": "/images/projects/argos/01.webp",
-        "alt": "Login screen with Google OAuth",
-        "caption": "Sign in with Google"
+        "src": "/images/projects/argos/01.jpg",
+        "alt": "Argos sign-in card with a Continue with Google button",
+        "caption": "Signing in with a Google account"
       },
       {
         "id": "g2",
-        "src": "/images/projects/argos/02.webp",
-        "alt": "Initial workspace after login with empty conversation list",
-        "caption": "Empty workspace with example questions"
+        "src": "/images/projects/argos/02.jpg",
+        "alt": "Notebook workspace with checked sources, one still extracting data, and suggested questions",
+        "caption": "A notebook per research topic, answering only from its checked sources"
       },
       {
         "id": "g3",
-        "src": "/images/projects/argos/03.webp",
-        "alt": "Chat answer explaining that no competitor data is available yet",
-        "caption": "Answer before any document is uploaded, asking for a PDF first"
+        "src": "/images/projects/argos/03.jpg",
+        "alt": "Add sources dialog where an uploaded file is 94% similar to a Library document",
+        "caption": "Uploading files: a near-duplicate can become a new version of an existing document"
       },
       {
         "id": "g4",
-        "src": "/images/projects/argos/04.webp",
-        "alt": "PDF upload panel with extraction and ingestion status",
-        "caption": "Uploading a competitor PDF, with parsing and extraction progress"
+        "src": "/images/projects/argos/04.jpg",
+        "alt": "From Library tab listing documents uploaded by teammates, two of them selected",
+        "caption": "Adding documents a teammate already uploaded to the shared Library"
       },
       {
         "id": "g5",
-        "src": "/images/projects/argos/05.webp",
-        "alt": "Chat interface answering a competitive analysis query after data ingestion",
-        "caption": "Answer that combines SQL on the extracted data with document search"
+        "src": "/images/projects/argos/05.jpg",
+        "alt": "Answer comparing Gold card annual fees with numbered citations and a citation popover",
+        "caption": "Every claim cites its document and page; hovering a citation lights up its source"
       },
       {
         "id": "g6",
-        "src": "/images/projects/argos/06.webp",
-        "alt": "Chat interface with text-to-speech and speech-to-text controls",
-        "caption": "Listening to answers and asking questions by voice"
+        "src": "/images/projects/argos/06.jpg",
+        "alt": "Manage document panel with version history and the work reused from version 1",
+        "caption": "Version history, with chunks, AI analysis and images reused from the previous version"
       },
       {
         "id": "g7",
-        "src": "/images/projects/argos/07.webp",
-        "alt": "Rename conversation modal over the chat interface",
-        "caption": "Renaming a conversation"
+        "src": "/images/projects/argos/07.jpg",
+        "alt": "Notebook menu open over a laptop comparison conversation",
+        "caption": "Switching notebooks, each with its own sources and conversations"
       },
       {
         "id": "g8",
-        "src": "/images/projects/argos/08.webp",
+        "src": "/images/projects/argos/08.jpg",
         "alt": "Delete conversation confirmation dialog",
         "caption": "Deleting a conversation, with a confirmation"
       },
