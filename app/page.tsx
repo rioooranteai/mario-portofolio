@@ -12,8 +12,8 @@ const FEATURED = ["safana", "argos", "leafscan"];
 const AREAS = [
   {
     name: "Computer vision",
-    text: "Detection and OCR models trained on custom datasets, then shipped behind an API someone can actually use. Face liveness is in progress.",
-    projects: ["safana", "leafscan", "veriface"],
+    text: "Detection and OCR models trained on custom datasets, then shipped behind an API someone can actually use.",
+    projects: ["safana", "leafscan"],
   },
   {
     name: "Language & retrieval",
