@@ -10,9 +10,23 @@ interface Props {
   label: string;
 }
 
+type NetworkInformation = { saveData?: boolean; effectiveType?: string };
+
+/** Autoplay only when it will not cost the visitor data or a slow page. */
+function canAutoplay(): boolean {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  const conn = (navigator as Navigator & { connection?: NetworkInformation }).connection;
+  if (conn?.saveData) return false;
+  if (conn?.effectiveType && ["slow-2g", "2g", "3g"].includes(conn.effectiveType)) return false;
+  return true;
+}
+
 /**
- * Muted, looping product film. Plays only while on screen, never autoplays
- * for people who prefer reduced motion, and always offers a pause control.
+ * Muted, looping product film. The video file (several MB) is not requested
+ * until the rest of the page has loaded, so it never competes with the page's
+ * own text, styles and images. After that it plays only while on screen.
+ * People who prefer reduced motion, have Data Saver on or are on a slow
+ * connection see the poster and start it themselves with the play button.
  */
 export default function ShowcaseVideo({ src, poster, label }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -22,22 +36,33 @@ export default function ShowcaseVideo({ src, poster, label }: Props) {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    if (!canAutoplay()) {
+      pausedByUser.current = true;
+      return;
+    }
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) pausedByUser.current = true;
+    let observer: IntersectionObserver | undefined;
+    const start = () => {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting && !pausedByUser.current) {
+            video.play().catch(() => {});
+          } else if (!entry.isIntersecting) {
+            video.pause();
+          }
+        },
+        { threshold: 0.4 }
+      );
+      observer.observe(video);
+    };
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !pausedByUser.current) {
-          video.play().catch(() => {});
-        } else if (!entry.isIntersecting) {
-          video.pause();
-        }
-      },
-      { threshold: 0.4 }
-    );
-    observer.observe(video);
-    return () => observer.disconnect();
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+
+    return () => {
+      window.removeEventListener("load", start);
+      observer?.disconnect();
+    };
   }, []);
 
   const toggle = () => {
