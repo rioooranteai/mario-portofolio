@@ -16,10 +16,13 @@ export default function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Tutup menu saat navigasi
-  useEffect(() => {
+  // Tutup menu saat navigasi: adjusted during render, not in an effect, so a
+  // route change does not paint once with the menu still open.
+  const [prevPath, setPrevPath] = useState(pathname);
+  if (pathname !== prevPath) {
+    setPrevPath(pathname);
     setMenuOpen(false);
-  }, [pathname]);
+  }
 
   // Lock body scroll saat mobile menu terbuka
   useEffect(() => {

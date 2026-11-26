@@ -37,12 +37,51 @@ export default function Lightbox({ images, initialIndex, onClose }: LightboxProp
     requestAnimationFrame(() => setIsVisible(true));
   }, []);
 
-  // Reset zoom & offset when image changes
+  // Lock body scroll
   useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, []);
+
+  const handleClose = useCallback(() => {
+    setIsVisible(false);
+    setTimeout(onClose, 280);
+  }, [onClose]);
+
+  // Switch image and reset zoom & offset in the same render (no extra
+  // render from an effect). Same image: nothing to do, and resetting
+  // isImgLoaded would hide it because onLoad will not fire again.
+  const goTo = useCallback((next: number) => {
+    if (next === index) return;
+    setIndex(next);
     setZoom(1);
     setOffset({ x: 0, y: 0 });
     setIsImgLoaded(false);
   }, [index]);
+
+  const goNext = useCallback(() => {
+    goTo((index + 1) % images.length);
+  }, [goTo, index, images.length]);
+
+  const goPrev = useCallback(() => {
+    goTo((index - 1 + images.length) % images.length);
+  }, [goTo, index, images.length]);
+
+  const zoomIn = useCallback(() => {
+    setZoom(z => Math.min(z + ZOOM_STEP, MAX_ZOOM));
+  }, []);
+
+  const zoomOut = useCallback(() => {
+    const next = Math.max(zoom - ZOOM_STEP, MIN_ZOOM);
+    setZoom(next);
+    // Kembalikan posisi ke tengah begitu zoom kembali ke 100%
+    if (next <= MIN_ZOOM) setOffset({ x: 0, y: 0 });
+  }, [zoom]);
+
+  const resetZoom = useCallback(() => {
+    setZoom(1);
+    setOffset({ x: 0, y: 0 });
+  }, []);
 
   // Keyboard navigation
   useEffect(() => {
@@ -56,44 +95,7 @@ export default function Lightbox({ images, initialIndex, onClose }: LightboxProp
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
-
-  // Lock body scroll
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; };
-  }, []);
-
-  const handleClose = useCallback(() => {
-    setIsVisible(false);
-    setTimeout(onClose, 280);
-  }, [onClose]);
-
-  const goNext = useCallback(() => {
-    setIndex(i => (i + 1) % images.length);
-  }, [images.length]);
-
-  const goPrev = useCallback(() => {
-    setIndex(i => (i - 1 + images.length) % images.length);
-  }, [images.length]);
-
-  const zoomIn = useCallback(() => {
-    setZoom(z => Math.min(z + ZOOM_STEP, MAX_ZOOM));
-  }, []);
-
-  const zoomOut = useCallback(() => {
-    setZoom(z => Math.max(z - ZOOM_STEP, MIN_ZOOM));
-  }, []);
-
-  // Kembalikan posisi ke tengah begitu zoom kembali ke 100%
-  useEffect(() => {
-    if (zoom <= MIN_ZOOM) setOffset({ x: 0, y: 0 });
-  }, [zoom]);
-
-  const resetZoom = useCallback(() => {
-    setZoom(1);
-    setOffset({ x: 0, y: 0 });
-  }, []);
+  }, [handleClose, goNext, goPrev, zoomIn, zoomOut, resetZoom]);
 
   // Mouse drag (pan when zoomed)
   const onMouseDown = (e: React.MouseEvent) => {
@@ -259,7 +261,7 @@ export default function Lightbox({ images, initialIndex, onClose }: LightboxProp
                 <button
                   key={i}
                   className={`${styles.segment} ${i === index ? styles.segmentActive : ""}`}
-                  onClick={() => setIndex(i)}
+                  onClick={() => goTo(i)}
                   aria-label={`Image ${i + 1}: ${img.caption || img.alt}`}
                   aria-current={i === index ? "true" : undefined}
                 />

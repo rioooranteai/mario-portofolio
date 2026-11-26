@@ -41,8 +41,9 @@ export default function ProjectDetail({ project }: { project: ProjectData }) {
   const galleryRef = useRef<HTMLDivElement>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
-  const dragStart = useRef(0);
-  const scrollStart = useRef(0);
+  // Drag bookkeeping lives in a ref so mouse moves never re-render the page;
+  // state changes only when a drag starts and ends (for the grabbing cursor).
+  const drag = useRef({ down: false, moved: false, startX: 0, startScroll: 0 });
 
   // ── LIGHTBOX STATE ── TAMBAH INI
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -68,19 +69,36 @@ export default function ProjectDetail({ project }: { project: ProjectData }) {
 
   // Drag to scroll — desktop only
   const onMouseDown = (e: React.MouseEvent) => {
-    setIsDragging(false); // reset dulu, set true saat bergerak
-    dragStart.current = e.pageX;
-    scrollStart.current = galleryRef.current?.scrollLeft ?? 0;
+    drag.current = {
+      down: true,
+      moved: false,
+      startX: e.pageX,
+      startScroll: galleryRef.current?.scrollLeft ?? 0,
+    };
   };
   const onMouseMove = (e: React.MouseEvent) => {
-    if (!galleryRef.current) return;
-    const delta = Math.abs(e.pageX - dragStart.current);
-    if (delta > 5) setIsDragging(true); // baru drag kalau sudah bergerak
-    if (!isDragging) return;
-    galleryRef.current.scrollLeft =
-      scrollStart.current - (e.pageX - dragStart.current);
+    const d = drag.current;
+    const el = galleryRef.current;
+    if (!d.down || !el) return; // only while the button is held
+    const dx = e.pageX - d.startX;
+    if (!d.moved && Math.abs(dx) > 5) {
+      d.moved = true; // baru drag kalau sudah bergerak
+      setIsDragging(true);
+    }
+    if (d.moved) el.scrollLeft = d.startScroll - dx;
   };
-  const onMouseUp = () => setIsDragging(false);
+  const onMouseUp = () => {
+    drag.current.down = false;
+    setIsDragging(false);
+  };
+  // A drag ends with a click on the card under the cursor; don't open the lightbox for it.
+  const onCardClick = (idx: number) => {
+    if (drag.current.moved) {
+      drag.current.moved = false;
+      return;
+    }
+    openLightbox(idx);
+  };
 
   const scrollTo = (idx: number) => {
     const el = galleryRef.current;
@@ -268,12 +286,8 @@ export default function ProjectDetail({ project }: { project: ProjectData }) {
             <div
               key={item.id}
               className={styles.galleryCard}
-              // ── TAMBAH onClick INI ──
-              onClick={() => {
-                if (!isDragging) openLightbox(idx);
-              }}
+              onClick={() => onCardClick(idx)}
               style={{ cursor: "zoom-in" }}
-              // ────────────────────────
             >
               <div className={styles.galleryImgWrap}>
                 <img

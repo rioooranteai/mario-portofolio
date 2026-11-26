@@ -53,9 +53,9 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
+  /* No backdrop-filter: the navbar behind the pill is solid #0c0c0c, so a
+     blur had nothing to blur but still had to be recomposited on scroll. */
   background: rgba(255, 255, 255, 0.055);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 999px;
   padding: 5px 6px;
