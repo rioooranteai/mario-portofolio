@@ -242,14 +242,13 @@
 
 .resultsTableWrap {
   overflow-x: auto;
-  margin-top: 6px;
 }
 
 .resultsTable {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-dm-sans), sans-serif;
-  font-size: clamp(0.74rem, 0.95vw, 0.84rem);
+  font-size: clamp(0.82rem, 1.1vw, 0.92rem);
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.7);
 }

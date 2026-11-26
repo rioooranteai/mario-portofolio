@@ -219,36 +219,50 @@ export default function ProjectDetail({ project }: { project: ProjectData }) {
               <div className={styles.twoColItem}>
                 <h3 className={styles.colHeading}>Results</h3>
                 <p className={styles.bodyText}><RichText text={project.results} /></p>
-                {project.resultsTable && (
-                  <div className={styles.resultsTableWrap}>
-                    <table className={styles.resultsTable}>
-                      <thead>
-                        <tr>
-                          {project.resultsTable.columns.map((c) => (
-                            <th key={c} scope="col">{c}</th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {project.resultsTable.rows.map((row, i) => (
-                          <tr key={i}>
-                            {row.map((cell, j) =>
-                              j === 0 ? (
-                                <th key={j} scope="row">{cell}</th>
-                              ) : (
-                                <td key={j}>{cell}</td>
-                              ),
-                            )}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
               </div>
             </div>
           </div>
         </section>
+
+        {/* 05 Evaluation (only for projects with a metrics table) */}
+        {project.resultsTable && (
+          <>
+            <div className={styles.sectionDivider} />
+
+            <section className={styles.section}>
+              <div className={styles.sectionLabel}>
+                <span className={styles.labelIndex}>05</span>
+                <span className={styles.labelText}>Evaluation</span>
+              </div>
+              <div className={styles.sectionBody}>
+                <div className={styles.resultsTableWrap}>
+                  <table className={styles.resultsTable}>
+                    <thead>
+                      <tr>
+                        {project.resultsTable.columns.map((c) => (
+                          <th key={c} scope="col">{c}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {project.resultsTable.rows.map((row, i) => (
+                        <tr key={i}>
+                          {row.map((cell, j) =>
+                            j === 0 ? (
+                              <th key={j} scope="row">{cell}</th>
+                            ) : (
+                              <td key={j}>{cell}</td>
+                            ),
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          </>
+        )}
 
       </main>
 
