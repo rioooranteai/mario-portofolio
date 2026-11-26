@@ -7,7 +7,7 @@ import { gmailComposeUrl } from "@/data/profile";
 import HomeMotion from "./HomeMotion";
 import { DETECTIONS } from "./detections";
 
-const FEATURED = ["safana", "argos", "leafscan"];
+const FEATURED = ["argos", "valemart", "safana"];
 
 const AREAS = [
   {

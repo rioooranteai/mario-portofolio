@@ -339,7 +339,7 @@
     "title": "Pocketly",
     "secondaryTitle": "Pocketly — AI-Powered Personal Finance Tracker",
     "category": "AI Personal Finance",
-    "year": "2026",
+    "year": "2026 Ongoing",
     "thumbnail": "/images/projects/pocketly/thumbnail.webp",
     "github": "https://github.com/rioooranteai/pocketly",
     "overview": "Pocketly is a personal finance app I am building on my own, to help people in Indonesia stay in control of their money with as little effort as possible. It turns a photo of a receipt into a categorised transaction, and it is moving towards an AI assistant that tells you whether a purchase is safe before the money is spent. I am using it to learn how to build AI features outside Python, so the backend is written in Go, with a Next.js and TypeScript frontend. It is still a work in progress, and it is the most carefully managed project I have built so far.",
