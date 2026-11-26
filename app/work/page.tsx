@@ -7,7 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import styles from "./work.module.css";
 import projects from "@/data/projects.json";
 import SiteFooter from "@/components/SiteFooter";
-import { asset } from "@/lib/asset";
+import { responsiveImage } from "@/lib/asset";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -105,9 +105,11 @@ function ProjectCard({ project, index }: { project: ProjectCard; index: number }
           <div className={styles.previewInner}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={asset(project.thumbnail)}
+              {...responsiveImage(project.thumbnail, "(max-width: 480px) 100vw, 50vw")}
               alt={project.title}
               className={styles.thumbnailImg}
+              loading={index < 2 ? "eager" : "lazy"}
+              decoding="async"
               draggable={false}
             />
           </div>

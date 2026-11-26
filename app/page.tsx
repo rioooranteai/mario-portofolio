@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
 import styles from "./page.module.css";
 import projects from "@/data/projects.json";
-import { asset } from "@/lib/asset";
+import { responsiveImage } from "@/lib/asset";
 import SiteFooter from "@/components/SiteFooter";
 import { gmailComposeUrl } from "@/data/profile";
 
@@ -241,7 +241,13 @@ export default function HomePage() {
                 <Link href={`/work/${p.slug}`} className={styles.project}>
                   <span className={styles.thumb}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={asset(p.thumbnail)} alt="" loading="lazy" draggable={false} />
+                    <img
+                      {...responsiveImage(p.thumbnail, "(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw")}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                    />
                   </span>
                   <span className={styles.projectName}>{p.title}</span>
                   <span className={styles.projectMeta}>

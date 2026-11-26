@@ -5,7 +5,7 @@ import styles from "./ProjectDetail.module.css";
 import Lightbox from "./Lightbox";
 import RichText from "./RichText";
 import ShowcaseVideo from "./ShowcaseVideo";
-import { asset } from "@/lib/asset";
+import { responsiveImage } from "@/lib/asset";
 
 export interface ProjectData {
   slug: string;
@@ -277,9 +277,14 @@ export default function ProjectDetail({ project }: { project: ProjectData }) {
             >
               <div className={styles.galleryImgWrap}>
                 <img
-                  src={asset(item.src)}
+                  {...responsiveImage(
+                    item.src,
+                    "(max-width: 600px) 90vw, (max-width: 1382px) 55vw, (min-width: 2560px) 1200px, (min-width: 1920px) 1000px, 760px",
+                  )}
                   alt={item.alt}
                   className={styles.galleryImg}
+                  loading="lazy"
+                  decoding="async"
                   draggable={false}
                   onError={(e) => {
                     (e.target as HTMLImageElement).style.display = "none";

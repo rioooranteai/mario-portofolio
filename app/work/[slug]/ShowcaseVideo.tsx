@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./ProjectDetail.module.css";
-import { asset } from "@/lib/asset";
+import { asset, resized } from "@/lib/asset";
 
 interface Props {
   src: string;
@@ -74,7 +74,7 @@ export default function ShowcaseVideo({ src, poster, label }: Props) {
         ref={videoRef}
         className={styles.filmVideo}
         src={asset(src)}
-        poster={asset(poster)}
+        poster={resized(poster, 1920)}
         muted
         loop
         playsInline
