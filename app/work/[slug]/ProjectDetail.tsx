@@ -25,6 +25,10 @@ export interface ProjectData {
   techStack: string[];
   challenges: string;
   results: string;
+  resultsTable?: {
+    columns: string[];
+    rows: string[][];
+  };
   gallery: {
     id: string;
     src: string;
@@ -197,6 +201,32 @@ export default function ProjectDetail({ project }: { project: ProjectData }) {
               <div className={styles.twoColItem}>
                 <h3 className={styles.colHeading}>Results</h3>
                 <p className={styles.bodyText}><RichText text={project.results} /></p>
+                {project.resultsTable && (
+                  <div className={styles.resultsTableWrap}>
+                    <table className={styles.resultsTable}>
+                      <thead>
+                        <tr>
+                          {project.resultsTable.columns.map((c) => (
+                            <th key={c} scope="col">{c}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {project.resultsTable.rows.map((row, i) => (
+                          <tr key={i}>
+                            {row.map((cell, j) =>
+                              j === 0 ? (
+                                <th key={j} scope="row">{cell}</th>
+                              ) : (
+                                <td key={j}>{cell}</td>
+                              ),
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             </div>
           </div>

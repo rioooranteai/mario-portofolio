@@ -240,6 +240,50 @@
   font-family: 'DM Sans', sans-serif;
 }
 
+.resultsTableWrap {
+  overflow-x: auto;
+  margin-top: 6px;
+}
+
+.resultsTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'DM Sans', sans-serif;
+  font-size: clamp(0.74rem, 0.95vw, 0.84rem);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.resultsTable th,
+.resultsTable td {
+  padding: 9px 10px 9px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.resultsTable thead th {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.45);
+  border-bottom-color: rgba(255, 255, 255, 0.18);
+}
+
+.resultsTable tbody th {
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.resultsTable td:last-child {
+  padding-right: 0;
+  color: #d4a843;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 
 /* Tech Stack */
 .techGrid {
