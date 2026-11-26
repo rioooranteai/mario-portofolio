@@ -39,8 +39,14 @@ export default function ProjectCard({ project, index }: { project: ProjectCardDa
     const isMobile = window.innerWidth <= 768;
     const delay = index % 2 === 1 && !isMobile ? 0.12 : 0;
 
+    // Cards already on screen when the page opens stay as the server rendered
+    // them; hiding them here would make them blink out and back in after
+    // hydration. Only cards further down start hidden and reveal on scroll.
+    const startLine = window.innerHeight * (isMobile ? 0.95 : 0.88);
+    const alreadyVisible = el.getBoundingClientRect().top < startLine;
+
     const ctx = gsap.context(() => {
-      gsap.set(el, { opacity: 0, y: isMobile ? 30 : 60, scale: 0.98 });
+      if (!alreadyVisible) gsap.set(el, { opacity: 0, y: isMobile ? 30 : 60, scale: 0.98 });
 
       ScrollTrigger.create({
         trigger: el,

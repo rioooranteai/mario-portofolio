@@ -48,14 +48,39 @@
   display: block;
 }
 
-/* Hidden until the GSAP load sequence runs (noscript + reduced-motion fallbacks below) */
-.wrap [data-about-hero] {
-  visibility: hidden;
+/* Page-load sequence in pure CSS, so the header paints with the first frame
+   instead of waiting for JavaScript: the title rises, the eyebrow fades in
+   and the divider draws from the left. */
+@keyframes aboutRise {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+
+@keyframes aboutFadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes aboutDraw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.wrap [data-about-hero="title"] {
+  animation: aboutRise 1.1s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.wrap [data-about-hero="eyebrow"] {
+  animation: aboutFadeUp 0.7s cubic-bezier(0.23, 1, 0.32, 1) 0.25s both;
+}
+
+.wrap [data-about-hero="divider"] {
+  animation: aboutDraw 1.2s cubic-bezier(0.76, 0, 0.24, 1) 0.35s both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .wrap [data-about-hero] {
-    visibility: visible;
+    animation: none;
   }
 }
 

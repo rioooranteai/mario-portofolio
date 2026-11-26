@@ -41,9 +41,33 @@
   display: block;
 }
 
-/* Hidden until the GSAP load sequence runs (see noscript + reduced-motion fallbacks) */
-.page [data-hero] {
-  visibility: hidden;
+/* Page-load sequence in pure CSS, so the hero paints with the first frame
+   instead of waiting for JavaScript: the name rises out of its mask, then
+   the three lines below fade up one after another. */
+@keyframes heroRise {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+
+@keyframes heroFadeUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+
+.page [data-hero="name"] {
+  animation: heroRise 1.15s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.page [data-hero="item"] {
+  animation: heroFadeUp 0.9s cubic-bezier(0.23, 1, 0.32, 1) 0.55s both;
+}
+
+.page .intro[data-hero="item"] {
+  animation-delay: 0.65s;
+}
+
+.page .actions[data-hero="item"] {
+  animation-delay: 0.75s;
 }
 
 /* "I build [detection]" */
@@ -416,7 +440,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .page [data-hero] {
-    visibility: visible;
+    animation: none;
   }
 
   .cursor {

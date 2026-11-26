@@ -38,21 +38,10 @@ export default function HomeMotion({
       (ctx) => {
         const { motion, desktop } = ctx.conditions as Record<string, boolean>;
 
-        if (!motion) {
-          gsap.set("[data-hero]", { autoAlpha: 1 });
-          return;
-        }
+        if (!motion) return;
 
-        // One orchestrated page-load sequence
-        gsap
-          .timeline({ defaults: { ease: "power4.out" } })
-          .fromTo("[data-hero='name']", { yPercent: 105, autoAlpha: 1 }, { yPercent: 0, duration: 1.15 })
-          .fromTo(
-            "[data-hero='item']",
-            { y: 28, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.1 },
-            "-=0.6",
-          );
+        // The hero's page-load sequence is pure CSS (page.module.css), so it
+        // does not wait for this script.
 
         // One scroll moment: 3–4 hours gets struck out, 30 minutes rises in
         gsap

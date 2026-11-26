@@ -9,9 +9,8 @@ gsap.registerPlugin(ScrollTrigger);
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 /**
- * Motion for the About page, kept to two moments:
- * 1. page load: title rises, eyebrow fades in, divider draws from the left
- * 2. scroll: the experience timeline fills with gold as it is read
+ * Scroll motion for the About page: the experience timeline fills with gold
+ * as it is read. The page-load sequence (title, eyebrow, divider) is CSS.
  */
 export default function AboutMotion({ children }: { children: React.ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -27,21 +26,10 @@ export default function AboutMotion({ children }: { children: React.ReactNode })
       (ctx) => {
         const { motion } = ctx.conditions as Record<string, boolean>;
 
-        if (!motion) {
-          gsap.set("[data-about-hero]", { autoAlpha: 1 });
-          return;
-        }
+        if (!motion) return;
 
-        gsap
-          .timeline({ defaults: { ease: "power4.out" } })
-          .fromTo("[data-about-hero='title']", { yPercent: 105, autoAlpha: 1 }, { yPercent: 0, duration: 1.1 })
-          .fromTo("[data-about-hero='eyebrow']", { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7 }, 0.25)
-          .fromTo(
-            "[data-about-hero='divider']",
-            { scaleX: 0, autoAlpha: 1 },
-            { scaleX: 1, duration: 1.2, ease: "power3.inOut" },
-            0.35,
-          );
+        // The header's page-load sequence is pure CSS (about.module.css), so
+        // it does not wait for this script.
 
         gsap.fromTo(
           "[data-about='progress']",

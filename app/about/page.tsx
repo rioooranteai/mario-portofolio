@@ -30,9 +30,6 @@ export default function AboutPage() {
   return (
     <AboutMotion>
       <div className={styles.wrap}>
-        <noscript>
-          <style>{"[data-about-hero]{visibility:visible!important}"}</style>
-        </noscript>
         <header className={styles.header}>
           <span className={styles.eyebrow} data-about-hero="eyebrow">About — {profile.name}</span>
           <h1 className={styles.title}>

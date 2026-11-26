@@ -40,9 +40,6 @@ export default function HomePage() {
 
   return (
     <HomeMotion className={styles.page}>
-      <noscript>
-        <style>{"[data-hero]{visibility:visible!important}"}</style>
-      </noscript>
       <main>
         <section className={styles.hero}>
           <h1 className={styles.name}>
