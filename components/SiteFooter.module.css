@@ -5,7 +5,7 @@
   --rule: rgba(244, 242, 238, 0.1);
   background: #0c0c0c;
   color: #f4f2ee;
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
 }
 
 /* ── Closing ── */
@@ -25,7 +25,7 @@
 .closingLink {
   display: inline-block;
   margin-top: clamp(12px, 2vh, 24px);
-  font-family: "Clash Display", "Syne", sans-serif;
+  font-family: var(--font-clash), var(--font-syne), sans-serif;
   font-weight: 800;
   font-size: clamp(3.4rem, 12vw, 12rem);
   line-height: 0.9;

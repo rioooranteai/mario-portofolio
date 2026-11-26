@@ -1,7 +1,7 @@
 .wrap {
   background: #0c0c0c;
   color: #fff;
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   min-height: 100dvh;
   overflow-x: hidden;
 }
@@ -25,7 +25,7 @@
 
 .title {
   padding: 0 clamp(1.25rem, 7vw, 8rem);
-  font-family: "Clash Display", "Syne", sans-serif;
+  font-family: var(--font-clash), var(--font-syne), sans-serif;
   font-size: clamp(3.5rem, 8vw, 8rem);
   font-weight: 800;
   letter-spacing: -0.04em;
@@ -113,7 +113,7 @@
 }
 
 .labelText {
-  font-family: "Syne", sans-serif;
+  font-family: var(--font-syne), sans-serif;
   font-size: clamp(11px, 1.1vw, 0.85rem);
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -234,7 +234,7 @@
 }
 
 .itemTitle {
-  font-family: "Syne", sans-serif;
+  font-family: var(--font-syne), sans-serif;
   font-size: clamp(1rem, 1.6vw, 1.2rem);
   font-weight: 700;
   color: #fff;
@@ -341,7 +341,7 @@
 }
 
 .achTitle {
-  font-family: "Syne", sans-serif;
+  font-family: var(--font-syne), sans-serif;
   font-size: clamp(0.95rem, 1.3vw, 1.05rem);
   font-weight: 700;
   margin-bottom: 4px;
@@ -362,7 +362,7 @@
 }
 
 .colHeading {
-  font-family: "Syne", sans-serif;
+  font-family: var(--font-syne), sans-serif;
   font-size: clamp(11px, 1vw, 0.82rem);
   font-weight: 700;
   color: #d4a843;

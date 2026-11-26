@@ -14,7 +14,7 @@
 }
 
 .navLogo {
-  font-family: 'Syne', sans-serif;
+  font-family: var(--font-syne), sans-serif;
   font-weight: 800;
   font-size: clamp(0.95rem, 1.5vw, 1.15rem);
   letter-spacing: -0.02em;
@@ -71,7 +71,7 @@
   padding: 8px 22px;
   border-radius: 999px;
   font-size: clamp(11px, 1vw, 0.83rem);
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-weight: 400;
   color: rgba(255, 255, 255, 0.42);
   cursor: pointer;
@@ -107,7 +107,7 @@
   color: rgba(255, 255, 255, 0.28);
   letter-spacing: 0.05em;
   white-space: nowrap;
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
 }
 
 .navDot {
@@ -189,7 +189,7 @@
 }
 
 .mobileNavLink {
-  font-family: 'Syne', sans-serif;
+  font-family: var(--font-syne), sans-serif;
   font-size: clamp(2rem, 10vw, 3.5rem);
   font-weight: 800;
   color: rgba(255, 255, 255, 0.25);
@@ -225,7 +225,7 @@
   font-size: max(11px, 0.75rem);
   color: rgba(255, 255, 255, 0.28);
   letter-spacing: 0.05em;
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
 }
 
 /* RESPONSIVE BREAKPOINTS */

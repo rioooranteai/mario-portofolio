@@ -1,7 +1,7 @@
 .wrap {
   background: #0c0c0c;
   color: #fff;
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   min-height: 100dvh;
   overflow-x: hidden;
 }
@@ -25,7 +25,7 @@
 
 .title {
   padding: 0 clamp(1.25rem, 7vw, 8rem);
-  font-family: "Clash Display", "Syne", sans-serif;
+  font-family: var(--font-clash), var(--font-syne), sans-serif;
   font-size: clamp(3.5rem, 8vw, 8rem);
   font-weight: 800;
   letter-spacing: -0.04em;
@@ -61,7 +61,7 @@
   max-width: 100%;
   margin-top: clamp(20px, 3.5vh, 36px);
   color: #fff;
-  font-family: "Syne", sans-serif;
+  font-family: var(--font-syne), sans-serif;
   font-size: clamp(1.5rem, 5vw, 4.2rem);
   font-weight: 700;
   letter-spacing: -0.035em;
@@ -139,7 +139,7 @@
 }
 
 .rowValue {
-  font-family: "Syne", sans-serif;
+  font-family: var(--font-syne), sans-serif;
   font-size: clamp(1.15rem, 2.6vw, 2rem);
   font-weight: 700;
   letter-spacing: -0.02em;
