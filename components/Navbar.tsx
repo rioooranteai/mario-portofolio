@@ -8,6 +8,7 @@ import styles from "./Navbar.module.css";
 const NAV_LINKS = [
   { label: "Home",    href: "/" },
   { label: "Work",    href: "/work" },
+  { label: "Blog",    href: "/blog" },
   { label: "About",   href: "/about" },
   { label: "Contact", href: "/contact" },
 ] as const;
@@ -45,7 +46,7 @@ export default function Navbar() {
         {/* Pill links — Desktop only */}
         <ul className={styles.navPill} role="list">
           {NAV_LINKS.map(({ label, href }) => {
-            const isActive = pathname === href;
+            const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);
             return (
               <li key={href} role="listitem">
                 <Link
@@ -84,7 +85,7 @@ export default function Navbar() {
         aria-hidden={!menuOpen}
       >
         {NAV_LINKS.map(({ label, href }) => {
-          const isActive = pathname === href;
+          const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);
           return (
             <Link
               key={href}
