@@ -11,12 +11,12 @@
       "src": "/images/projects/argos/showcase.mp4",
       "poster": "/images/projects/argos/showcase-poster.webp"
     },
-    "overview": "ArgosAI is a competitive intelligence web app for product, strategy and business teams. The team uploads competitor documents, such as price lists, spec sheets, product terms and financial reports, as PDF or Markdown into a shared Library. Each person then works in notebooks: a notebook holds up to ten of those documents, and questions in English or Indonesian are answered only from the ones that are checked, with every fact cited back to the document, version and page it came from.",
-    "problem": "Strategy teams spend a lot of time reading competitor documents to pull out prices, features and positioning, and those documents keep changing: a new price list replaces the old one every few months. A standard RAG chatbot does not solve this well. It retrieves only the few text chunks most similar to a question, so a request like \"show every product under $50\" or \"which card has the cheapest annual fee?\" would need every relevant document in the prompt, and an LLM's context window has limits. Filtering, sorting and comparing prices needs the data in a form that can be queried, and an answer a team acts on has to say which document, and which version of it, the number came from.",
-    "solution": "A background worker processes every uploaded version in stages. Docling parses it in a subprocess that is restarted if it hangs, a vision model describes charts and tables saved as images, an LLM writes a short profile of the document (type, issuer, products, period), the text is embedded into ChromaDB, and a Pydantic AI agent extracts one row per product (brand, product, model code, price, currency, advantages, disadvantages) into SQLite. Rows, sections and the ready status are published in one transaction, so a half-processed document is never visible. An identical upload reuses the stored version, a file that looks like a new version of a Library document is offered as one, and a new version reuses the vectors, image descriptions and extraction results of the parts that did not change. In the chat, a LangGraph router sends each question to SQL, to semantic search, to both in parallel, or straight to the answer; a SQL route that finds no rows falls back to the documents, and a failed router reads both. The synthesizer can only cite labels that come from the retrieved rows and chunks, so every [n] in an answer points to a real document, version and page. Every chat message and every processed document is one trace in Langfuse, sent through OpenTelemetry, with its route, SQL, timings, tokens and cost.",
+    "overview": "ArgosAI is a competitive intelligence web app for product, strategy and business teams. The team uploads competitor documents, such as price lists, spec sheets, product terms and financial reports, as PDF or Markdown into a shared Library. Each person then works in notebooks. A notebook holds up to ten of those documents, and questions in English or Indonesian are answered only from the ones that are checked, with every fact cited back to the document, version and page it came from.",
+    "problem": "Strategy teams spend a lot of time reading competitor documents to pull out prices, features and positioning, and those documents keep changing, as a new price list replaces the old one every few months. A standard RAG chatbot does not solve this well. It retrieves only the few text chunks most similar to a question, so a request like \"show every product under $50\" or \"which card has the cheapest annual fee?\" would need every relevant document in the prompt, and an LLM's context window has limits. Filtering, sorting and comparing prices needs the data in a form that can be queried, and an answer a team acts on has to say which document, and which version of it, the number came from.",
+    "solution": "A background worker processes every uploaded version in stages. Docling parses it in a subprocess that is restarted if it hangs, a vision model describes charts and tables saved as images, an LLM writes a short profile of the document (type, issuer, products, period), the text is embedded into ChromaDB, and a Pydantic AI agent extracts one row per product (brand, product, model code, price, currency, advantages, disadvantages) into SQLite. Rows, sections and the ready status are published in one transaction, so a half-processed document is never visible. An identical upload reuses the stored version, a file that looks like a new version of a Library document is offered as one, and a new version reuses the vectors, image descriptions and extraction results of the parts that did not change. In the chat, a LangGraph router sends each question to SQL, to semantic search, to both in parallel, or straight to the answer. A SQL route that finds no rows falls back to the documents, and a failed router reads both. The synthesizer can only cite labels that come from the retrieved rows and chunks, so every [n] in an answer points to a real document, version and page. Every chat message and every processed document is one trace in Langfuse, sent through OpenTelemetry, with its route, SQL, timings, tokens and cost.",
     "techStack": ["FastAPI", "LangGraph", "ChromaDB", "SQLite", "Docling", "Google OAuth", "OpenAI", "OpenAI Transcribe", "OpenAI TTS", "Pydantic AI", "OpenTelemetry", "Langfuse", "Python", "JavaScript"],
-    "challenges": "The hardest problem was letting an LLM write SQL without letting it reach data it should not see. Numeric questions such as \"which card has the cheapest annual fee?\" are answered with SQL on the extracted product table, so the numbers come from the database, not from the model. But the SQL itself is written by an LLM, and a wrong or manipulated query could read rows outside the documents the user checked. My first attempt blocked suspicious words in the question, but it also rejected valid questions: \"price after the update?\" failed because of the word \"update\". The second attempt showed the query only the allowed rows through a temporary view, guarded by a SQLite authorizer, but a test showed that SELECT COUNT(*) on another table still got through. So I stopped trying to block access and removed the data instead. For each question, the app builds a small database in memory that holds only the product rows of the checked documents; every other table simply does not exist there. On top of that, the query must be a single SELECT, the authorizer allows nothing but reading, and the query is stopped after 5 seconds or 100 rows.",
-    "results": "Inside that sandbox, the generated SQL still answers correctly: in my evaluation, all 18 SQL questions returned the right rows in each of three runs, through the same sandbox the app uses. For the app as a whole, the evaluation runs the real application code on 22 PDFs (229 pages, English and Indonesian): price lists, spec sheets, credit card terms, bank financial statements and earnings releases. Every document was processed, the router sent 93.5% of 31 chat questions to the right source, and a chat answer took a mean of 4.31 seconds and cost $0.00082. The weakest spot is extraction on documents the prompts were not tuned on: F1 drops from 0.984 to 0.829 on a frozen held-out set, where 41 of 57 sample products were found. [See the full evaluation results](#results).",
+    "challenges": "The hardest problem was letting an LLM write SQL without letting it reach data it should not see. Numeric questions such as \"which card has the cheapest annual fee?\" are answered with SQL on the extracted product table, so the numbers come from the database, not from the model. But the SQL itself is written by an LLM, and a wrong or manipulated query could read rows outside the documents the user checked. My first attempt blocked suspicious words in the question, but it also rejected valid questions. A question like \"price after the update?\" failed because of the word \"update\". The second attempt showed the query only the allowed rows through a temporary view, guarded by a SQLite authorizer, but a test showed that SELECT COUNT(*) on another table still got through. So I stopped trying to block access and removed the data instead. For each question, the app builds a small database in memory that holds only the product rows of the checked documents, so every other table simply does not exist there. On top of that, the query must be a single SELECT, the authorizer allows nothing but reading, and the query is stopped after 5 seconds or 100 rows.",
+    "results": "Inside that sandbox, the generated SQL still answers correctly. In my evaluation, all 18 SQL questions returned the right rows in each of three runs, through the same sandbox the app uses. For the app as a whole, the evaluation runs the real application code on 22 PDFs (229 pages, English and Indonesian), from price lists and spec sheets to credit card terms, bank financial statements and earnings releases. Every document was processed, the router sent 93.5% of 31 chat questions to the right source, and a chat answer took a mean of 4.31 seconds and cost $0.00082. The weakest spot is extraction on documents the prompts were not tuned on. F1 drops from 0.984 to 0.829 on a frozen held-out set, where 41 of 57 sample products were found. [See the full evaluation results](#results).",
     "gallery": [
       {
         "id": "g1",
@@ -27,8 +27,8 @@
       {
         "id": "g2",
         "src": "/images/projects/argos/02.jpg",
-        "alt": "First visit: an empty notebook with no sources or conversations, asking to add sources",
-        "caption": "The first visit: a new notebook, ready for its first sources"
+        "alt": "First visit, with an empty notebook with no sources or conversations, asking to add sources",
+        "caption": "The first visit, with a new notebook ready for its first sources"
       },
       {
         "id": "g3",
@@ -40,7 +40,7 @@
         "id": "g4",
         "src": "/images/projects/argos/04.jpg",
         "alt": "Add sources dialog where an uploaded file is 94% similar to a Library document",
-        "caption": "Uploading files: a near-duplicate can become a new version of an existing document"
+        "caption": "Uploading files, where a near-duplicate can become a new version of an existing document"
       },
       {
         "id": "g5",
@@ -52,7 +52,7 @@
         "id": "g6",
         "src": "/images/projects/argos/06.jpg",
         "alt": "Answer comparing Gold card annual fees with numbered citations and a citation popover",
-        "caption": "Every claim cites its document and page; hovering a citation lights up its source"
+        "caption": "Every claim cites its document and page, and hovering a citation lights up its source"
       },
       {
         "id": "g7",
@@ -76,25 +76,25 @@
         "id": "arch1",
         "src": "/images/projects/argos/architecture-agent.jpg",
         "alt": "Diagram of how the ArgosAI agent routes a question through sql, vector, both or none to the synthesizer, with the SQL sandbox and the fallback to document search",
-        "caption": "How the agent answers: a router picks SQL, semantic search, both, or a direct reply; SQL runs in a sandbox and falls back to the documents when it finds nothing"
+        "caption": "How the agent answers. A router picks SQL, semantic search, both, or a direct reply, and SQL runs in a sandbox that falls back to the documents when it finds nothing"
       },
       {
         "id": "arch2",
         "src": "/images/projects/argos/architecture-ingest.jpg",
         "alt": "Diagram of the eight processing steps from upload to the features table in SQLite",
-        "caption": "How a document becomes data: a background worker parses, describes, profiles, embeds and extracts each version, then publishes it in one transaction"
+        "caption": "How a document becomes data. A background worker parses, describes, profiles, embeds and extracts each version, then publishes it in one transaction"
       },
       {
         "id": "observability",
         "src": "/images/projects/argos/observability.jpg",
         "alt": "Langfuse dashboard for Argos with cost by name, events by model, average latency by model, traces, cost over time, user consumption and generation latency percentiles",
-        "caption": "Langfuse during development: every chat message and processed document is one trace, with its model calls, latency and cost"
+        "caption": "Langfuse during development, where every chat message and processed document is one trace with its model calls, latency and cost"
       },
       {
         "id": "results",
         "src": "/images/projects/argos/results.webp",
-        "alt": "Evaluation results for ArgosAI: extraction F1 on three document sets, routing accuracy, SQL accuracy, time per route, consistency over three runs, processing time and cost",
-        "caption": "Evaluation on 22 real PDFs: extraction, routing, SQL, speed, consistency and cost"
+        "alt": "Evaluation results for ArgosAI with extraction F1 on three document sets, routing accuracy, SQL accuracy, time per route, consistency over three runs, processing time and cost",
+        "caption": "Evaluation on 22 real PDFs, covering extraction, routing, SQL, speed, consistency and cost"
       }
     ]
   },
@@ -110,9 +110,9 @@
       "src": "/images/projects/indo-math/showcase.mp4",
       "poster": "/images/projects/indo-math/showcase-poster.webp"
     },
-    "overview": "Indo Math is a small language model (SLM) developed for my undergraduate thesis. With 1.5 billion parameters, it solves Indonesian math problems through step-by-step reasoning and runs entirely on local hardware, without cloud services or an internet connection. Built on Qwen2.5-Math-1.5B-Instruct, which excels at mathematical reasoning in English but struggles to retain that capability in Indonesian, Indo Math bridges this gap through two stages: SLERP model merging with Qwen2.5-1.5B-Instruct to incorporate multilingual capabilities, followed by LoRA fine-tuning on Indonesian math questions paired with step-by-step solutions distilled from a larger teacher model. The final model runs on GPUs with as little as 4 GB of VRAM, is [published on Hugging Face](https://huggingface.co/rantetadung/indo-math-slerp-sft-1.5b \"Hugging Face\"), and includes an Indonesian-language dashboard for fully offline inference.",
-    "problem": "Generative AI has spread faster than any technology before it: [it reached 53% of the population within three years, faster than the personal computer or the internet](https://hai.stanford.edu/ai-index/2026-ai-index-report \"Stanford HAI (2026), AI Index Report\"). Running large language models, however, takes hardware and power that many places do not have. [Serving LLaMA 65B alone needs at least eight 32 GB V100 GPUs](https://doi.org/10.48550/arXiv.2310.03003 \"Samsi et al. (2023), From Words to Watts\"), and the [electricity demand of these models](https://doi.org/10.1016/j.rser.2025.116159 \"Ji & Jiang (2026), Renewable and Sustainable Energy Reviews\") keeps growing. Small language models are the practical alternative: they run locally on a low-power computer, without the cloud or an internet connection. Their weakness is language. [MATH-IDN](https://doi.org/10.18653/v1/2026.findings-eacl.231 \"Xiao et al. (2026), Findings of EACL\") found that models lose accuracy when the same math problems are asked in Indonesian, which points to a gap in understanding the language rather than in mathematical reasoning. At 1.5B the gap is far larger. On the 1,319 GSM8K test problems, Qwen2.5-Math-1.5B-Instruct answers 85.7% correctly in English but only 26.8% in Indonesian, a drop of 58.9 points, while the general Qwen2.5-1.5B-Instruct loses 19.3 points. For an offline model to help students in regions with limited digital infrastructure, that gap has to close.",
-    "solution": "I built the training data first. From the 7,473 GSM8K training problems, I took a stratified sample of 4,000 by the number of reasoning steps, from three or fewer to six or more. A larger teacher, Qwen2.5-Math-7B-Instruct, wrote a step-by-step solution for each, and I kept only the 3,825 whose final answer matched the answer key. Gemini 3.1 Pro translated the questions into Indonesian, and every translation was rated for fluency and change of meaning. The model is then built in two stages. First, mergekit combines the math model with the general model by spherical linear interpolation (SLERP). The weight t sets how much of the general model goes in, and Optuna searched for it over 20 merges, each scored on 150 separate Indonesian training problems. The best value was t = 0.08398, so the merge stays close to the math model. Second, LoRA fine-tuning with Unsloth teaches the merged model to read an Indonesian question and reason in English, with the loss computed on the solution only. The adapter was merged into the model and served by FastAPI, offline, with three pages in Indonesian: one problem at a time, a CSV of many problems with a score, and a plain explanation of the model and its limits.",
+    "overview": "Indo Math is a small language model (SLM) developed for my undergraduate thesis. With 1.5 billion parameters, it solves Indonesian math problems through step-by-step reasoning and runs entirely on local hardware, without cloud services or an internet connection. Built on Qwen2.5-Math-1.5B-Instruct, which excels at mathematical reasoning in English but struggles to retain that capability in Indonesian, Indo Math bridges this gap in two stages. It first uses SLERP model merging with Qwen2.5-1.5B-Instruct to incorporate multilingual capabilities, then applies LoRA fine-tuning on Indonesian math questions paired with step-by-step solutions distilled from a larger teacher model. The final model runs on GPUs with as little as 4 GB of VRAM, is [published on Hugging Face](https://huggingface.co/rantetadung/indo-math-slerp-sft-1.5b \"Hugging Face\"), and includes an Indonesian-language dashboard for fully offline inference.",
+    "problem": "Generative AI has spread faster than any technology before it, and [it reached 53% of the population within three years, faster than the personal computer or the internet](https://hai.stanford.edu/ai-index/2026-ai-index-report \"Stanford HAI (2026), AI Index Report\"). Running large language models, however, takes hardware and power that many places do not have. [Serving LLaMA 65B alone needs at least eight 32 GB V100 GPUs](https://doi.org/10.48550/arXiv.2310.03003 \"Samsi et al. (2023), From Words to Watts\"), and the [electricity demand of these models](https://doi.org/10.1016/j.rser.2025.116159 \"Ji & Jiang (2026), Renewable and Sustainable Energy Reviews\") keeps growing. Small language models are the practical alternative, because they run locally on a low-power computer, without the cloud or an internet connection. Their weakness is language. [MATH-IDN](https://doi.org/10.18653/v1/2026.findings-eacl.231 \"Xiao et al. (2026), Findings of EACL\") found that models lose accuracy when the same math problems are asked in Indonesian, which points to a gap in understanding the language rather than in mathematical reasoning. At 1.5B the gap is far larger. On the 1,319 GSM8K test problems, Qwen2.5-Math-1.5B-Instruct answers 85.7% correctly in English but only 26.8% in Indonesian, a drop of 58.9 points, while the general Qwen2.5-1.5B-Instruct loses 19.3 points. For an offline model to help students in regions with limited digital infrastructure, that gap has to close.",
+    "solution": "I built the training data first. From the 7,473 GSM8K training problems, I took a stratified sample of 4,000 by the number of reasoning steps, from three or fewer to six or more. A larger teacher, Qwen2.5-Math-7B-Instruct, wrote a step-by-step solution for each, and I kept only the 3,825 whose final answer matched the answer key. Gemini 3.1 Pro translated the questions into Indonesian, and every translation was rated for fluency and change of meaning. The model is then built in two stages. First, mergekit combines the math model with the general model by spherical linear interpolation (SLERP). The weight t sets how much of the general model goes in, and Optuna searched for it over 20 merges, each scored on 150 separate Indonesian training problems. The best value was t = 0.08398, so the merge stays close to the math model. Second, LoRA fine-tuning with Unsloth teaches the merged model to read an Indonesian question and reason in English, with the loss computed on the solution only. The adapter was merged into the model and served by FastAPI, offline, with three pages in Indonesian. One solves a problem at a time, one scores a CSV of many problems, and one gives a plain explanation of the model and its limits.",
     "techStack": [
       "Qwen2.5-Math",
       "mergekit",
@@ -129,13 +129,13 @@
       "JavaScript"
     ],
     "challenges": "The main challenge was the lack of sufficient Indonesian math data to teach a small language model the language patterns needed to understand mathematical questions. Training a model from scratch or relying entirely on fine-tuning would require substantially more data. To address this, I explored SLERP model merging, combining an existing math-specialized model with a multilingual model to incorporate Indonesian language capabilities while preserving its mathematical reasoning. Another challenge was finding the right balance between these capabilities. I evaluated 20 merging configurations using GPU-based experiments, narrowing the search to a weight range of 0.075–0.09. Finally, I needed to make the model practical for offline use, so I built a dashboard that loads the entire model on a 4 GB GPU without CPU offloading or network communication.",
-    "results": "Across 1,319 test problems, Indonesian accuracy increased from 26.8% to 61.49%, reducing the performance gap with English from 58.9 to 22.97 percentage points, while English accuracy remained relatively stable (85.7% to 84.46%). SLERP contributed 18.69 percentage points, followed by another 16.00 from LoRA fine-tuning. A controlled experiment further demonstrated the value of merging: fine-tuning the original math model without SLERP achieved only 53.98% Indonesian accuracy, 7.51 points below the final model. The improvements were statistically significant (p < 0.001). The final 1.5B model runs entirely offline on a 4 GB GPU. However, it still struggles with longer problems and generates reasoning in English, leaving room for further improvement using native Indonesian math benchmarks.",
+    "results": "Across 1,319 test problems, Indonesian accuracy increased from 26.8% to 61.49%, reducing the performance gap with English from 58.9 to 22.97 percentage points, while English accuracy remained relatively stable (85.7% to 84.46%). SLERP contributed 18.69 percentage points, followed by another 16.00 from LoRA fine-tuning. A controlled experiment further demonstrated the value of merging. Fine-tuning the original math model without SLERP achieved only 53.98% Indonesian accuracy, 7.51 points below the final model. The improvements were statistically significant (p < 0.001). The final 1.5B model runs entirely offline on a 4 GB GPU. However, it still struggles with longer problems and generates reasoning in English, leaving room for further improvement using native Indonesian math benchmarks.",
     "gallery": [
       {
         "id": "g1",
         "src": "/images/projects/indo-math/01.webp",
         "alt": "Hitung page with an empty question box and three example cards",
-        "caption": "Hitung: type a word problem, or pick an example from the GSM8K test set by difficulty"
+        "caption": "The Hitung page, where you type a word problem or pick an example from the GSM8K test set by difficulty"
       },
       {
         "id": "g2",
@@ -147,25 +147,25 @@
         "id": "g3",
         "src": "/images/projects/indo-math/03.webp",
         "alt": "Step-by-step solution rendered with Markdown and KaTeX",
-        "caption": "Lihat cara menghitung: the working, written in English and rendered with KaTeX"
+        "caption": "Lihat cara menghitung shows the working, written in English and rendered with KaTeX"
       },
       {
         "id": "g4",
         "src": "/images/projects/indo-math/04.webp",
-        "alt": "Banyak soal page with the three steps: prepare, upload and run a CSV",
-        "caption": "Banyak soal: upload a CSV of problems, with an optional answer key, and download every answer with a score"
+        "alt": "Banyak soal page with the three steps to prepare, upload and run a CSV",
+        "caption": "The Banyak soal page takes a CSV of problems with an optional answer key, and returns every answer with a score"
       },
       {
         "id": "g5",
         "src": "/images/projects/indo-math/05.webp",
         "alt": "Tentang model page explaining how the model was built",
-        "caption": "Tentang model: how the model was built, how accurate it is, and its limits, in plain Indonesian"
+        "caption": "Tentang model explains how the model was built, how accurate it is, and its limits, in plain Indonesian"
       },
       {
         "id": "arch",
         "src": "/images/projects/indo-math/architecture.webp",
-        "alt": "Four steps: build the data, merge, fine-tune, run locally",
-        "caption": "How Indo Math was built: verified training data, a SLERP merge, LoRA fine-tuning, then a model that runs offline"
+        "alt": "Four steps that build the data, merge, fine-tune and run locally",
+        "caption": "How Indo Math was built, from verified training data to a SLERP merge, LoRA fine-tuning and a model that runs offline"
       },
       {
         "id": "results",
@@ -177,7 +177,7 @@
         "id": "results-length",
         "src": "/images/projects/indo-math/results-length.webp",
         "alt": "Indonesian accuracy by number of solution steps",
-        "caption": "Indonesian accuracy by problem length: long problems remain the weak spot"
+        "caption": "Indonesian accuracy by problem length, where long problems remain the weak spot"
       }
     ]
   },
@@ -204,31 +204,31 @@
       "id": "g1",
       "src": "/images/projects/valemart/01.webp",
       "alt": "Vale Mart home page with the search bar and New in products",
-      "caption": "Home page: one search bar takes words, a photo or both, and names the model behind each"
+      "caption": "The home page, where one search bar takes words, a photo or both, and names the model behind each"
     },
     {
       "id": "g2",
       "src": "/images/projects/valemart/02.webp",
       "alt": "Text search results for black ribbed beanie",
-      "caption": "Text search: \"black ribbed beanie\" matched with BGE-M3 and reranked, best match first"
+      "caption": "Text search for \"black ribbed beanie\", matched with BGE-M3 and reranked, best match first"
     },
     {
       "id": "g3",
       "src": "/images/projects/valemart/03.webp",
       "alt": "Photo search results for an uploaded jacket photo",
-      "caption": "Photo search: an uploaded jacket photo matched with SigLIP 2 across 29,683 products"
+      "caption": "Photo search with an uploaded jacket photo, matched with SigLIP 2 across 29,683 products"
     },
     {
       "id": "g4",
       "src": "/images/projects/valemart/04.webp",
       "alt": "Photo search results filtered to the Women department",
-      "caption": "Department filter: the same photo search limited to Women"
+      "caption": "The department filter, with the same photo search limited to Women"
     },
     {
       "id": "g5",
       "src": "/images/projects/valemart/05.webp",
       "alt": "Photo and text search with the balance slider set to 0.4 photo and 0.6 words",
-      "caption": "Photo and words together: the jacket photo plus \"black\", weighted 0.4 photo and 0.6 words"
+      "caption": "Photo and words together, with the jacket photo plus \"black\" weighted 0.4 photo and 0.6 words"
     },
     {
       "id": "g6",
@@ -240,31 +240,31 @@
       "id": "g7",
       "src": "/images/projects/valemart/07.webp",
       "alt": "Recommendation rows on the product page",
-      "caption": "Recommendations from stored vectors: Looks like this (SigLIP 2) and You may also like (BGE-M3)"
+      "caption": "Recommendations from stored vectors, with Looks like this (SigLIP 2) and You may also like (BGE-M3)"
     },
     {
       "id": "arch",
       "src": "/images/projects/valemart/architecture.webp",
       "alt": "Diagram of how Vale Mart encodes a photo and words, searches two Pinecone indexes, reranks, fuses and returns products",
-      "caption": "How Vale Mart searches: SigLIP 2 and BGE-M3 encode the query, Pinecone retrieves, the reranker and RRF rank the results"
+      "caption": "How Vale Mart searches. SigLIP 2 and BGE-M3 encode the query, Pinecone retrieves, and the reranker and RRF rank the results"
     },
     {
       "id": "results",
       "src": "/images/projects/valemart/results.webp",
-      "alt": "Evaluation results for Vale Mart: word search, photo search, recommendations, Indonesian words and speed",
-      "caption": "Evaluation on 29,683 products with a fixed test set: search quality, Indonesian words one by one, and speed on an RTX 3050 laptop"
+      "alt": "Evaluation results for Vale Mart for word search, photo search, recommendations, Indonesian words and speed",
+      "caption": "Evaluation on 29,683 products with a fixed test set, covering search quality, Indonesian words one by one, and speed on an RTX 3050 laptop"
     },
     {
       "id": "findings",
       "src": "/images/projects/valemart/findings.webp",
-      "alt": "Detailed evaluation for Vale Mart: photo search per distortion, BGE-M3 against SigLIP 2 for words, five rerankers compared with none, and where Indonesian queries lose accuracy",
-      "caption": "Inside the evaluation: each photo distortion, why words use BGE-M3, which reranker, and where Indonesian is lost"
+      "alt": "Detailed evaluation for Vale Mart with photo search per distortion, BGE-M3 against SigLIP 2 for words, five rerankers compared with none, and where Indonesian queries lose accuracy",
+      "caption": "Inside the evaluation, with each photo distortion, why words use BGE-M3, which reranker, and where Indonesian is lost"
     },
     {
       "id": "profiling",
       "src": "/images/projects/valemart/profiling.webp",
-      "alt": "Latency profile for Vale Mart: time per stage for each search mode, percentiles, hosted against local reranker, and a GPU memory fix",
-      "caption": "Where the time goes: Pinecone and the reranker take about 90% of a search; the embedding models take under 10%"
+      "alt": "Latency profile for Vale Mart with time per stage for each search mode, percentiles, hosted against local reranker, and a GPU memory fix",
+      "caption": "Where the time goes. Pinecone and the reranker take about 90% of a search, and the embedding models take under 10%"
     }
   ]
 },
@@ -281,7 +281,7 @@
     "solution": "I first turned the reports into data. Because every report uses the same Excel template, reading the columns was simple, but the values were not written the same way. An NG rate could appear as 50/100, as 60% or as '50 dari 100', so I cleaned these into one format before loading. The numbers and dates, such as the NG rate of a scratch, the model it affected, the date it was found and the date it was fixed, go to PostgreSQL. The written descriptions are embedded with BGE-M3 and stored in ChromaDB. On top of that data, PEmini works like a small agent. Qwen3.5 acts as the router and decides where the answer lives. Questions about numbers go to the SQL route, where Qwen2.5-Coder-14B writes a query from the table schema. Questions about past problems go to the vector route, where ChromaDB finds the nearest reports and a reranker keeps the closest ones. Some questions need both, and both routes run at the same time. Qwen3.5 then merges the rows and the reports into one answer, in the language of the question. Every model runs locally with Ollama, so the reports never leave the company's own machines.",
     "techStack": ["Qwen3.5", "Qwen2.5-Coder", "BGE-M3", "ChromaDB", "PostgreSQL", "Pydantic AI", "Ollama", "Next.js", "Python", "TypeScript"],
     "challenges": "NL2SQL was the riskier route, because a wrong query still returns a confident answer. I did not use few-shot examples. Instead, I used Pydantic AI so that every model reply follows a fixed JSON schema, and the generated SQL is checked before it runs. Only SELECT is allowed. If the query contains a keyword such as DROP or UPDATE, or if PostgreSQL returns an error when it runs, the query goes back to the model to be written again, up to three times. The router carries a different risk. A question about a cause needs the reports, a question about a rate needs the database, and some need both, so a wrong route gives a weaker answer even when each backend works. The schedule was tight too. The backend, the frontend and the trial fitted into about two weeks in May 2026, so I built the routes first and left the redesign and the multilingual support for the ten days after the trial.",
-    "results": "PEmini was trialled at the end of May 2026, the redesign with multilingual support followed in early June, and the Product Engineering team still uses it. Finding a past problem now takes one question and a few seconds, instead of a manual search through more than 200 reports. Indonesian and Mandarin are the priority, and English is supported as well. The app also includes Step analysis, a separate tool that teaches new engineers failure analysis. Each module, such as the antenna, has its checks stored as a tree, and the app tracks visited steps while walking it, so a path never loops back to a step it has already covered. I cannot share the reports, the answers or usage figures, because they are internal, and I have no accuracy figure for any route. That is the obvious next step: a set of real engineering questions with known answers, scored separately for routing, search and NL2SQL, so that changes to the models or prompts can be measured instead of judged by eye.",
+    "results": "PEmini was trialled at the end of May 2026, the redesign with multilingual support followed in early June, and the Product Engineering team still uses it. Finding a past problem now takes one question and a few seconds, instead of a manual search through more than 200 reports. Indonesian and Mandarin are the priority, and English is supported as well. The app also includes Step analysis, a separate tool that teaches new engineers failure analysis. Each module, such as the antenna, has its checks stored as a tree, and the app tracks visited steps while walking it, so a path never loops back to a step it has already covered. I cannot share the reports, the answers or usage figures, because they are internal, and I have no accuracy figure for any route. The obvious next step is a set of real engineering questions with known answers, scored separately for routing, search and NL2SQL, so that changes to the models or prompts can be measured instead of judged by eye.",
     "gallery": [
       {
         "id": "g1",
@@ -293,19 +293,19 @@
         "id": "g2",
         "src": "/images/projects/pemini/02.webp",
         "alt": "Step analysis page with a card for each phone module",
-        "caption": "Step analysis: a separate tool that walks new engineers through failure analysis for each module, one card blurred"
+        "caption": "Step analysis, a separate tool that walks new engineers through failure analysis for each module, with one card blurred"
       },
       {
         "id": "g3",
         "src": "/images/projects/pemini/architecture.webp",
         "alt": "System design of how PEmini answers a question",
-        "caption": "How PEmini answers: Qwen3.5 routes each question to SQL, semantic search, both at once, or straight to the answer"
+        "caption": "How PEmini answers. Qwen3.5 routes each question to SQL, semantic search, both at once, or straight to the answer"
       },
       {
         "id": "g4",
         "src": "/images/projects/pemini/architecture-ingest.webp",
         "alt": "System design of how a problem report becomes data",
-        "caption": "How a report becomes data: the shared Excel template is cleaned, then split into rows for PostgreSQL and text for ChromaDB"
+        "caption": "How a report becomes data. The shared Excel template is cleaned, then split into rows for PostgreSQL and text for ChromaDB"
       }
     ]
   },
@@ -318,11 +318,11 @@
     "year": "2026",
     "thumbnail": "/images/projects/material-tracker/thumbnail.webp",
     "overview": "Material Tracker is an internal app I built during my software engineering internship at OPPO Indonesia Manufacturing. It tracks incoming material that fails inspection, called NG (not good) on the factory floor, from the moment it is found until its final judgement. Each material gets a QR code, so a department only has to scan it to open its record. I built it end to end, with a Next.js web app, a mobile version with a FastAPI backend, and a PostgreSQL database. It is now used on almost every production line, through to the warehouse. The screenshots are blurred because the data is internal.",
-    "problem": "In a factory, a defective material is found at one station and then checked by several departments before a final judgement. The app needed to record each of those checks as it happens, in one place. The catch is time: every step on a production line runs on a fixed budget measured in seconds, so recording a material had to fit inside it.",
+    "problem": "In a factory, a defective material is found at one station and then checked by several departments before a final judgement. The app needed to record each of those checks as it happens, in one place. The catch is time. Every step on a production line runs on a fixed budget measured in seconds, so recording a material had to fit inside it.",
     "solution": "I built the input around a scanner instead of a keyboard. Every NG material gets a QR code when it is first found. From then on, each department that checks it only scans the code, with nothing else to press, and the app opens that material's record. The result is picked from short lists, so there is almost nothing to type. The material moves through four departments in a fixed order, and every judgement uses one shared list of NG categories. When a department finishes its step, the app sends a message through the company's chat app to the person in charge of the next one. The web app is built with Next.js server actions, and a mobile version, served by a FastAPI backend, lets users attach a photo of the material when a case needs one. Everything is stored in one PostgreSQL database, which also feeds a dashboard of NG rates, and the whole system runs on the company's own servers.",
     "techStack": ["Next.js", "FastAPI", "PostgreSQL", "Python", "TypeScript"],
-    "challenges": "The hardest constraint was time. On a production line every step has a fixed cycle time, measured in seconds, so recording a material had to fit inside it without slowing the line. I designed the whole interaction around that limit. The scan replaces the first tap: the moment the QR code is read, the app opens the material, with no button to press. Every field after that is a choice from a short list, so recording a result takes a few taps. Before building, I learned how a phone is assembled and where NG material appears, so that each screen matched what happens at its station. The rollout was the second challenge. The first trial ran before every scanner on the floor was ready, so daily use started once the equipment was in place.",
-    "results": "Phase 1 is complete and in daily use. It covers registering incoming NG material and re-judging it, and it is used on almost every production line, through to the warehouse. On the first lines it went live on, I supported it in person: on the floor to fix issues users reported, training the operators, and adjusting the screens to what each department needed. NG material is now recorded when it is found, and the dashboard reads from one database. I cannot share production figures, because the data is internal, which is also why the screenshots are blurred. A natural next step is to measure how long a material takes to clear every department, before and after the rollout, so the effect can be shown with numbers.",
+    "challenges": "The hardest constraint was time. On a production line every step has a fixed cycle time, measured in seconds, so recording a material had to fit inside it without slowing the line. I designed the whole interaction around that limit. The scan replaces the first tap. The moment the QR code is read, the app opens the material, with no button to press. Every field after that is a choice from a short list, so recording a result takes a few taps. Before building, I learned how a phone is assembled and where NG material appears, so that each screen matched what happens at its station. The rollout was the second challenge. The first trial ran before every scanner on the floor was ready, so daily use started once the equipment was in place.",
+    "results": "Phase 1 is complete and in daily use. It covers registering incoming NG material and re-judging it, and it is used on almost every production line, through to the warehouse. On the first lines it went live on, I supported it in person. I was on the floor to fix issues users reported, trained the operators, and adjusted the screens to what each department needed. NG material is now recorded when it is found, and the dashboard reads from one database. I cannot share production figures, because the data is internal, which is also why the screenshots are blurred. A natural next step is to measure how long a material takes to clear every department, before and after the rollout, so the effect can be shown with numbers.",
     "gallery": [
       {
         "id": "g1",
@@ -340,7 +340,7 @@
         "id": "g3",
         "src": "/images/projects/material-tracker/architecture.webp",
         "alt": "System design of Material Tracker",
-        "caption": "How Material Tracker works: one scan per department, and a chat message that calls the next one"
+        "caption": "How Material Tracker works, with one scan per department and a chat message that calls the next one"
       }
     ]
   },
@@ -354,7 +354,7 @@
     "thumbnail": "/images/projects/pocketly/thumbnail.webp",
     "github": "https://github.com/rioooranteai/pocketly",
     "overview": "Pocketly is a personal finance app I am building on my own, to help people in Indonesia stay in control of their money with as little effort as possible. It turns a photo of a receipt into a categorised transaction, and it is moving towards an AI assistant that tells you whether a purchase is safe before the money is spent. I am using it to learn how to build AI features outside Python, so the backend is written in Go, with a Next.js and TypeScript frontend. It is still a work in progress, and it is the most carefully managed project I have built so far.",
-    "problem": "Borrowing for everyday spending has become easy in Indonesia. Bank paylater accounts reached [32.8 million, with Rp30.71 trillion outstanding, by June 2026](https://keuangan.kontan.co.id/news/pengguna-paylater-bank-capai-328-juta-outstanding-tembus-rp-3071-triliun \"OJK (2026), via Kontan\"), 33.5% more than a year earlier. Understanding has not kept pace with access: the national [financial literacy index was 66.46% in 2025, against a financial inclusion index of 80.51%](https://keuangan.kontan.co.id/news/hasil-snlik-2025-indeks-literasi-keuangan-6646-dan-inklusi-keuangan-8051 \"OJK SNLIK (2025), via Kontan\"). Many people use financial products they do not fully understand. Budgeting apps usually ask for the opposite of what a busy person will do: type in every purchase, then read charts to work out whether they can still afford something.",
+    "problem": "Borrowing for everyday spending has become easy in Indonesia. Bank paylater accounts reached [32.8 million, with Rp30.71 trillion outstanding, by June 2026](https://keuangan.kontan.co.id/news/pengguna-paylater-bank-capai-328-juta-outstanding-tembus-rp-3071-triliun \"OJK (2026), via Kontan\"), 33.5% more than a year earlier. Understanding has not kept pace with access, as the national [financial literacy index was 66.46% in 2025, against a financial inclusion index of 80.51%](https://keuangan.kontan.co.id/news/hasil-snlik-2025-indeks-literasi-keuangan-6646-dan-inklusi-keuangan-8051 \"OJK SNLIK (2025), via Kontan\"). Many people use financial products they do not fully understand. Budgeting apps usually ask for the opposite of what a busy person will do. They ask you to type in every purchase, then read charts to work out whether they can still afford something.",
     "solution": "I started with the part that removes the most typing. A user takes a photo of a receipt, and the Go backend, built with Gin, sends it to an OpenAI vision model that reads the merchant name and the line items. A second call picks one category from a fixed list, using the merchant and the item names, and the transaction is saved with GORM in SQLite. The backend follows clean architecture. The use cases depend only on small interfaces, and one bootstrap function wires in OpenAI, Argon2 password hashing, JWT and the database, so a provider can be swapped by writing one adapter. The frontend is built with Next.js, TypeScript, TanStack Query and Zustand, in Indonesian and English. Its home screen is designed to turn income, bills and savings targets into one safe amount to spend today, shown as Safe, Careful or Stop. The next piece is an assistant for the question 'can I buy this?'. Its design uses a small LLM as a router and a semantic layer, so the model chooses a metric and Go writes the SQL, instead of the model writing SQL itself.",
     "techStack": ["Go", "Gin", "GORM", "SQLite", "OpenAI", "Next.js", "TypeScript", "TanStack Query", "Zustand", "Tailwind CSS", "Playwright"],
     "challenges": "The first challenge was cost and safety around paid AI calls. Every scan calls a vision model, so scans are limited to ten per minute for each user, each call is cut off after 25 seconds, request bodies have a size limit and images are capped at 5 MB. If the categorizer fails, the transaction is still saved as uncategorised instead of failing the whole scan, and the user ID always comes from the JWT, never from a model's answer. The second challenge was keeping two codebases consistent while working alone. I wrote an API contract for the frontend and design notes for the auth cookie migration and the chatbot. The frontend uses strict TypeScript, unit tests with Vitest, end to end tests with Playwright, a pre-commit hook and a CI workflow that checks formatting, linting, types, tests and the build. Mock data with MSW lets me build a screen before its endpoint exists.",
@@ -364,31 +364,31 @@
         "id": "g1",
         "src": "/images/projects/pocketly/01.webp",
         "alt": "Pocketly home screen with the safe allowance banner and money health",
-        "caption": "Home: today's safe allowance, top spending, patterns and money health, on sample data"
+        "caption": "The home screen with today's safe allowance, top spending, patterns and money health, on sample data"
       },
       {
         "id": "g2",
         "src": "/images/projects/pocketly/02.webp",
         "alt": "Cash flow page with transactions grouped by day",
-        "caption": "Cash flow: transactions grouped by day, with receipt scanning and manual entry"
+        "caption": "Cash flow, with transactions grouped by day, receipt scanning and manual entry"
       },
       {
         "id": "g3",
         "src": "/images/projects/pocketly/03.webp",
         "alt": "Scan receipt dialog with a photo upload area",
-        "caption": "Scan a receipt: AI reads the merchant and the items from a photo"
+        "caption": "Scanning a receipt, where AI reads the merchant and the items from a photo"
       },
       {
         "id": "g4",
         "src": "/images/projects/pocketly/04.webp",
         "alt": "Plan page with income for the cycle and a trend chart",
-        "caption": "Plan: income for the cycle, its trend, and scheduled versus extra income, on sample data"
+        "caption": "The plan screen with income for the cycle, its trend, and scheduled versus extra income, on sample data"
       },
       {
         "id": "g5",
         "src": "/images/projects/pocketly/architecture.webp",
         "alt": "System design of how Pocketly reads a receipt",
-        "caption": "How Pocketly reads a receipt: API checks, vision and categorizer ports, GORM and SQLite, with the assistant still in design"
+        "caption": "How Pocketly reads a receipt, through API checks, vision and categorizer ports, GORM and SQLite, with the assistant still in design"
       }
     ]
   },
@@ -406,7 +406,7 @@
       "poster": "/images/projects/leafscan/showcase-poster.webp"
     },
     "overview": "LeafScan is a mobile app, built by a team of seven, that detects disease on corn leaves from a photo. I was the AI engineer. I trained the detector and wrote the inference backend, and we labelled the training data as a team. A YOLOv8s model finds lesions of three diseases, which are Common Rust, Gray Leaf Spot and Blight, and a leaf with no detections is reported as healthy. Each detected disease comes with an explanation, a diagnosis and treatment advice in Indonesian, generated with the OpenAI API.",
-    "problem": "Corn is one of Indonesia's key crops: the country [harvested 15.14 million tonnes from 2.55 million hectares in 2024](https://kupangkota.bps.go.id/en/pressrelease/2025/02/13/489/pada-2024--luas-panen-jagung-pipilan-di-indonesia-mencapai-2-55-juta-hektare--produksi-jagung-pipilan-kering-dengan-kadar-air-14-persen-pada-2024-sebanyak-15-14-juta-ton-.html \"BPS (2025)\"), and pests and pathogens cost an estimated [22.5% of maize yield worldwide](https://doi.org/10.1038/s41559-018-0793-y \"Savary et al. (2019), Nature Ecology & Evolution\"). Leaf diseases such as rust and blight are easiest to manage when caught early, yet expert help is spread thin: one agricultural extension officer typically [covers 2–4 villages and delivers new material only 8–12 times a year](https://psekp.setjen.pertanian.go.id/web/wp-content/uploads/2025/09/PB-2024-Strategi-Percepatan-Implementasi-Perpres-35-Th-2022.pdf \"Kementan PSEKP Policy Brief (2024)\"). Farmers and agriculture students needed a fast first diagnosis they could get from a phone in the field, between expert visits.",
+    "problem": "Corn is one of Indonesia's key crops, and the country [harvested 15.14 million tonnes from 2.55 million hectares in 2024](https://kupangkota.bps.go.id/en/pressrelease/2025/02/13/489/pada-2024--luas-panen-jagung-pipilan-di-indonesia-mencapai-2-55-juta-hektare--produksi-jagung-pipilan-kering-dengan-kadar-air-14-persen-pada-2024-sebanyak-15-14-juta-ton-.html \"BPS (2025)\"), and pests and pathogens cost an estimated [22.5% of maize yield worldwide](https://doi.org/10.1038/s41559-018-0793-y \"Savary et al. (2019), Nature Ecology & Evolution\"). Leaf diseases such as rust and blight are easiest to manage when caught early, yet expert help is spread thin. One agricultural extension officer typically [covers 2–4 villages and delivers new material only 8–12 times a year](https://psekp.setjen.pertanian.go.id/web/wp-content/uploads/2025/09/PB-2024-Strategi-Percepatan-Implementasi-Perpres-35-Th-2022.pdf \"Kementan PSEKP Policy Brief (2024)\"). Farmers and agriculture students needed a fast first diagnosis they could get from a phone in the field, between expert visits.",
     "solution": "The Kaggle Corn or Maize Leaf Disease dataset only labels whole images, so we drew bounding boxes on about 1,100 leaf photos in Roboflow and augmented them to roughly 3,000 training images at 640 by 640 pixels. Users sign in with Firebase and take or upload a photo in the Flutter app. A FastAPI backend on Google Compute Engine runs YOLOv8s with SAHI. The photo is cut into overlapping tiles of 356 by 356 pixels, each tile is detected separately, and the boxes are merged into one annotated image. For every disease found, GPT-3.5 Turbo writes a short definition, diagnosis and advice in parallel. Detection history is stored for each user in Firebase Realtime Database.",
     "techStack": ["YOLOv8", "SAHI", "Roboflow", "MLflow", "FastAPI", "Flutter", "GCP", "Firebase", "OpenAI", "Python", "Dart"],
     "challenges": "Small lesions, especially Common Rust, were the hardest part. Lowering the confidence threshold added false positives, while full image inference missed small spots. Slicing with SAHI recovered many of them, and overlapping boxes from neighbouring tiles are combined with greedy non maximum merging, which is the SAHI default. The cost is extra latency on a CPU server. The models also overfit early. For both YOLOv8s and YOLOv11, validation loss reached its lowest point after a few dozen epochs and then rose while training loss kept falling, so the best early checkpoint was kept.",
@@ -458,7 +458,7 @@
       "poster": "/images/projects/safana/showcase-poster.webp"
     },
     "overview": "Safana (System Analytics Fauna Nusantara) is a web app that identifies endangered Indonesian wildlife from a photo. It was built by a capstone team, and I was the ML engineer. I trained the detection model and built its inference API. A user uploads a photo, and Safana names the species, explains its conservation status and points to the nearest conservation office (BKSDA) to report it.",
-    "problem": "Illegal wildlife trade in Indonesia has moved online: [a 12-month survey of six platforms found 996 ads for wildlife and wildlife products, including 45 nationally protected species](https://doi.org/10.1017/S0030605323001667 \"Padang et al. (2025), Oryx 59(2), Cambridge University Press\"). Most people cannot tell which animals are protected just by looking at them, and even when they suspect something is wrong, they rarely know which conservation office (BKSDA) to contact. Without a simple way to identify a species from a photo and route the report to the right office, sightings and trade posts seldom turn into action.",
+    "problem": "Illegal wildlife trade in Indonesia has moved online, and [a 12-month survey of six platforms found 996 ads for wildlife and wildlife products, including 45 nationally protected species](https://doi.org/10.1017/S0030605323001667 \"Padang et al. (2025), Oryx 59(2), Cambridge University Press\"). Most people cannot tell which animals are protected just by looking at them, and even when they suspect something is wrong, they rarely know which conservation office (BKSDA) to contact. Without a simple way to identify a species from a photo and route the report to the right office, sightings and trade posts seldom turn into action.",
     "solution": "We collected photos of 11 protected species, partly with a Google Images scraper, labelled them with bounding boxes in Roboflow and exported about 8,400 images. I trained a RetinaNet detector with a ResNet-50 FPN backbone in the TensorFlow Model Garden and served it through FastAPI on Microsoft Azure. The main backend, built with Hapi on Node.js and MySQL, sends each upload to that API, finds the user's province from their coordinates with OpenStreetMap, and picks the closest BKSDA office in that province, shown with its phone number. A species page adds the conservation status, habitat, population, main threats and ecological role. Every detection is saved to a history and shown on a Leaflet map with clustered markers, next to a gallery of past findings. The frontend is a progressive web app that can be installed and keeps working offline for pages already visited.",
     "techStack": ["TensorFlow", "RetinaNet (ResNet-50-FPN)", "Roboflow", "FastAPI", "Microsoft Azure", "Node.js (Hapi Framework)", "MySQL", "Leaflet", "Python", "JavaScript"],
     "challenges": "Training RetinaNet in the Model Garden meant building the data pipeline ourselves, converting the Roboflow COCO export to TFRecord, and adapting the experiment configuration instead of calling a ready made trainer. I trained at 512 by 512 pixels with the backbone unfrozen and scale augmentation turned off. Small and distant animals stayed the weak spot. The model scored an AP of 0.61 on large animals, 0.12 on medium ones and 0.00 on small ones, so animals that fill only a small part of the photo are usually missed. Response time was the other limit, with a result taking about 6 to 8 seconds per photo.",
@@ -510,8 +510,8 @@
     "poster": "/images/projects/ibm-hr-attrition-dashboard/showcase-poster.webp"
   },
   "overview": "A four-page Power BI dashboard that explores why employees leave, built on the IBM HR Analytics dataset of 1,470 employees and 35 features. The dataset is fictional, created by IBM data scientists and widely used for practice, so this is a case study of how an HR team could use such data, not work for a real company. I built the data model in Power Query, more than 20 DAX measures and calculated columns, filters that work across pages, and a risk score that places every active employee in a Low, Medium, High or Critical tier. Each page answers one business question, moving from an overview to root causes, then pay, and finally who is at risk now.",
-  "problem": "Replacing an employee can cost [one-half to two times their annual salary](https://www.gallup.com/workplace/247391/fixable-problem-costs-businesses-trillion.aspx \"Gallup (2019)\"), so knowing why people leave matters. In this dataset, 237 of 1,470 employees (16.1%) left. The case study asks two questions: why do people leave, and which current employees look most at risk? Static department reports cannot answer them, because they do not let you slice by role, demographics, pay and satisfaction at the same time.",
-  "solution": "The DAX measures are organised in four layers. The first holds the core attrition figures, built with DIVIDE and CALCULATE. The second compares leavers and stayers on overtime, business travel, satisfaction, work-life balance and job involvement. The third covers pay, including the income gap between the two groups. The fourth is the risk score, a calculated column written with VAR and RETURN that adds up five yes or no flags: works overtime, job satisfaction of 2 or lower, monthly income of $3,000 or lower, 4 or more years since the last promotion, and work-life balance of 2 or lower. A second column turns the score into a risk tier, which drives the risk chart and the High Risk Count on the last page.",
+  "problem": "Replacing an employee can cost [one-half to two times their annual salary](https://www.gallup.com/workplace/247391/fixable-problem-costs-businesses-trillion.aspx \"Gallup (2019)\"), so knowing why people leave matters. In this dataset, 237 of 1,470 employees (16.1%) left. The case study asks two questions. Why do people leave, and which current employees look most at risk? Static department reports cannot answer them, because they do not let you slice by role, demographics, pay and satisfaction at the same time.",
+  "solution": "The DAX measures are organised in four layers. The first holds the core attrition figures, built with DIVIDE and CALCULATE. The second compares leavers and stayers on overtime, business travel, satisfaction, work-life balance and job involvement. The third covers pay, including the income gap between the two groups. The fourth is the risk score, a calculated column written with VAR and RETURN that adds up five yes or no flags. They are working overtime, job satisfaction of 2 or lower, monthly income of $3,000 or lower, 4 or more years since the last promotion, and work-life balance of 2 or lower. A second column turns the score into a risk tier, which drives the risk chart and the High Risk Count on the last page.",
   "techStack": [
     "Power BI",
     "DAX",
@@ -519,31 +519,31 @@
     "Data Modeling"
   ],
   "challenges": "The hardest part was building a meaningful risk score from a snapshot. The dataset has no time dimension, so attrition is already known rather than predicted. I took the five drivers found on the root cause page, turned each into a flag and added them up. As a check, I plotted the attrition rate against the risk tiers. It rises from 8% in Low to 21% in Medium, 36% in High and 37% in Critical. High and Critical are almost the same, so the score separates low risk from raised risk well but adds little between the top two tiers. Because the thresholds and the check come from the same data, this is an in-sample check, not a test of prediction. The other challenge was DAX context. Several measures needed an explicit CALCULATE to override row context inside matrix visuals, especially the dynamic attrition rate used in the satisfaction heatmap, the job level by overtime chart and the risk chart.",
-  "results": "The dashboard surfaces four findings. Overtime is one of the clearest factors: employees who work overtime leave at 30.5%, against 10.4% for those who do not, nearly three times the rate. Frequent business travel (24.9% against 8.0%) and low job involvement (34% against 9%) show similar gaps. Employees with no stock options leave at 24.4%, more than three times the rate at stock option level 2 (7.6%). Every unmarried employee in this dataset is at level 0, so the gap partly reflects marital status, but it still holds among married and divorced employees (21.1% against 9.9% for level 1 and above). Leavers earned $4.79K a month on average, against $6.83K for stayers. That $2.05K gap mostly reflects job level, because within the same level the incomes are much closer. Finally, 97 active employees both work overtime and report low job satisfaction, the kind of short list an HR team could use to start conversations about staying.",
+  "results": "The dashboard surfaces four findings. Overtime is one of the clearest factors. Employees who work overtime leave at 30.5%, against 10.4% for those who do not, nearly three times the rate. Frequent business travel (24.9% against 8.0%) and low job involvement (34% against 9%) show similar gaps. Employees with no stock options leave at 24.4%, more than three times the rate at stock option level 2 (7.6%). Every unmarried employee in this dataset is at level 0, so the gap partly reflects marital status, but it still holds among married and divorced employees (21.1% against 9.9% for level 1 and above). Leavers earned $4.79K a month on average, against $6.83K for stayers. That $2.05K gap mostly reflects job level, because within the same level the incomes are much closer. Finally, 97 active employees both work overtime and report low job satisfaction, the kind of short list an HR team could use to start conversations about staying.",
   "gallery": [
     {
       "id": "g1",
       "src": "/images/projects/ibm-hr-attrition-dashboard/01.webp",
       "alt": "Page 1 — Executive Overview",
-      "caption": "Overview: headline figures and attrition by department, role, age, gender and marital status"
+      "caption": "The overview page with headline figures and attrition by department, role, age, gender and marital status"
     },
     {
       "id": "g2",
       "src": "/images/projects/ibm-hr-attrition-dashboard/02.webp",
       "alt": "Page 2 — Root Cause Analysis",
-      "caption": "Root causes: overtime (30.5% against 10.4%), travel, work-life balance, involvement and satisfaction"
+      "caption": "Root causes, led by overtime (30.5% against 10.4%), then travel, work-life balance, involvement and satisfaction"
     },
     {
       "id": "g3",
       "src": "/images/projects/ibm-hr-attrition-dashboard/03.webp",
       "alt": "Page 3 — Compensation & Fairness Analysis",
-      "caption": "Pay and fairness: income of leavers and stayers ($4.79K against $6.83K), by job level and stock options"
+      "caption": "Pay and fairness, comparing the income of leavers and stayers ($4.79K against $6.83K) by job level and stock options"
     },
     {
       "id": "g4",
       "src": "/images/projects/ibm-hr-attrition-dashboard/04.webp",
       "alt": "Page 4 — Retention Strategy & Employee Risk Profiling",
-      "caption": "Risk profiling: 97 high risk employees, attrition by risk tier from 8% to 37%, and recommendations"
+      "caption": "Risk profiling with 97 high risk employees, attrition by risk tier from 8% to 37%, and recommendations"
     }
   ]
 },
@@ -578,7 +578,7 @@
         "id": "g3",
         "src": "/images/projects/cosmic-chronicle/03.webp",
         "alt": "Mars rovers and the missions page",
-        "caption": "Mars rovers with a photo grid, and missions with embedded videos; the grid uses images bundled in the app"
+        "caption": "Mars rovers with a photo grid, and missions with embedded videos. The grid uses images bundled in the app"
       },
       {
         "id": "g4",
