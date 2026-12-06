@@ -85,6 +85,12 @@
         "caption": "How a document becomes data: a background worker parses, describes, profiles, embeds and extracts each version, then publishes it in one transaction"
       },
       {
+        "id": "observability",
+        "src": "/images/projects/argos/observability.jpg",
+        "alt": "Langfuse dashboard for Argos with cost by name, events by model, average latency by model, traces, cost over time, user consumption and generation latency percentiles",
+        "caption": "Langfuse during development: every chat message and processed document is one trace, with its model calls, latency and cost"
+      },
+      {
         "id": "results",
         "src": "/images/projects/argos/results.webp",
         "alt": "Evaluation results for ArgosAI: extraction F1 on three document sets, routing accuracy, SQL accuracy, time per route, consistency over three runs, processing time and cost",
