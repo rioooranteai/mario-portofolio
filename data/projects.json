@@ -189,7 +189,7 @@
   "category": "AI Fashion Search",
   "year": "2026",
   "thumbnail": "/images/projects/valemart/thumbnail.webp",
-  "github": "https://github.com/rioooranteai/recommendation-systems/tree/main/Semantic%20Image%20Fashion%20Recommender",
+  "github": "https://github.com/rioooranteai/valemart",
   "video": {
     "src": "/images/projects/valemart/showcase.mp4",
     "poster": "/images/projects/valemart/showcase-poster.webp"
@@ -198,8 +198,20 @@
   "problem": "Clothing and accessories are the most bought category online in Indonesia, at [43.74% of e-commerce purchases in 2025](https://databoks.katadata.co.id/en/technology-telecommunications/statistics/6895bbddc4d27/clothing-and-accessories-the-most-popular-online-purchases-by-indonesian-citizens \"APJII (2025), via Databoks\"). Keyword search often fails these shoppers. Some have a picture of what they want but no words for it, and others describe an item differently from how the catalogue does. A single similarity score also mixes two questions, whether an item looks right and whether it is the same kind of item, so recommendations built on one signal miss half of what shoppers look for.",
   "solution": "SigLIP 2 turns a photo into 768 numbers and BGE-M3 turns text into 1,024, and each goes to its own Pinecone index. A word search takes the top 50 candidates and reorders them with Pinecone's bge-reranker-v2-m3. When a shopper uses a photo and words together, both searches run at the same time and their lists are merged with Reciprocal Rank Fusion, weighted by a slider. A FastAPI backend serves every search, and each result list shows at most two colourways of the same design. Recommendations on a product page need no model at all, because the product's stored vectors are used as the query.",
   "techStack": ["PyTorch", "SigLIP 2", "BGE-M3", "Pinecone", "FastAPI", "Python", "Docker", "JavaScript"],
-  "challenges": "The first challenge was combining two lists whose scores cannot be compared. Photo scores are cosine similarities and word scores come from the reranker, so adding them would let one side dominate. I used Reciprocal Rank Fusion, which looks only at each product's position in each list. The evaluation later showed its limit: a photo plus a colour word pulls in the colour but often loses the item type, because the two lists come from separate searches. The second challenge was memory. SigLIP 2 and BGE-M3 are large, so a single EmbeddingService loads both once at startup and every request reuses them, which lets both run on a 4 GB laptop GPU.",
-  "results": "Measured on the full catalogue of 29,683 products with automatic labels and 95% confidence intervals. Text search: 84.5% of the top 10 results match the type and colour asked for, up from 73.5% without the reranker (+10.9 points, p < 0.001, 200 queries). Photo search finds the exact product first 91.7% of the time and in the top 10 99.0% of the time, from 300 cropped, rotated and blurred photos. 78.1% of 'Looks like this' and 88.8% of 'You may also like' suggestions are the same type of product. Median time per search is 0.38 s for a photo, 0.92 s for words and 0.95 s for both, on a laptop with an Intel Core i5-11300H, an RTX 3050 Laptop GPU (4 GB) and 16 GB RAM, with Pinecone in the cloud. The evaluation also showed what to fix next: Indonesian queries reach only 27.4% because the catalogue text is English. Words borrowed from English such as 'sweter' and 'blazer' work, while everyday words such as 'kemeja', 'topi' and 'cokelat' are mostly missed. Photo and words together pull in the requested colour but tend to lose the photo's item type; letting the words reorder the photo's own candidates is the next step.",
+  "challenges": "The first challenge was combining two lists whose scores cannot be compared. Photo scores are cosine similarities and word scores come from the reranker, so adding them would let one side dominate. I used Reciprocal Rank Fusion, which looks only at each product's position in each list. Testing showed its limit: a photo plus a colour word pulls in the colour but often loses the item type, because the two lists come from separate searches. The second challenge was memory. The models load once at startup and every request shares them, but with the reranker running locally, three models had to fit on a 4 GB laptop GPU. SigLIP 2 was loaded together with its text tower, which photo search never uses. The GPU filled up, Windows moved the overflow into system RAM, and one rerank slowed to about 12 s. Dropping the text tower at load cut SigLIP 2 from 1.41 GB to 0.36 GB and all three models to 2.46 GB, brought a rerank back to about 0.35 s, and left the photo vectors bit-identical.",
+  "results": "I measured Vale Mart on the full catalogue of 29,683 products against a fixed test set: 962 word queries, each in English and in Indonesian, 1,300 photos, 1,000 product pages and 450 queries timed in every mode, with labels taken from the catalogue and 95% confidence intervals. On 367 type-and-colour queries in English, 87.1% of the top 10 results have the type and colour asked for, and the reranker adds 10.7 points (p < 0.001). A cropped, rotated and blurred photo finds its own product first 86.4% of the time and in the top 10 97.4% of the time. 75.3% of 'Looks like this' and 87.7% of 'You may also like' suggestions are the same type of product. A search takes a median of 0.32 s with a photo, 0.65 s with words and 0.67 s with both, on a laptop RTX 3050 (4 GB) with the reranker running on the GPU and Pinecone in the cloud; with Pinecone's hosted reranker a word search takes about 1 s. Two limits apply to these figures: every query is a '<colour> <type>' pair, some with a department, and the photos are catalogue photos, not shoppers' own. The weak spot is Indonesian. The same queries reach only 30.3%, because the catalogue text is English and the vector search misses before the reranker does. The next steps are to translate Indonesian queries before searching, rebuild the image index with today's encoder, and let the words reorder the photo's own candidates.",
+  "resultsTable": {
+    "columns": ["Area", "Metric", "Result"],
+    "rows": [
+      ["Words, English", "Top 10 with the right type and colour, 367 queries · without the reranker", "87.1% · 76.4%"],
+      ["Words, Indonesian", "The same queries translated", "30.3%"],
+      ["Words with a department", "\"… for men\", 595 queries, English · Indonesian", "82.5% · 35.2%"],
+      ["Photo", "Same product first · in the top 10, 1,300 cropped, rotated and blurred photos", "86.4% · 97.4%"],
+      ["Photo, undistorted", "Same product first", "99.8%"],
+      ["Recommendations", "Same product type, Looks like this · You may also like, 1,000 products", "75.3% · 87.7%"],
+      ["Speed", "Median per search, photo · words · photo + words, 450 queries", "0.32 s · 0.65 s · 0.67 s"]
+    ]
+  },
   "gallery": [
     {
       "id": "g1",
@@ -253,7 +265,19 @@
       "id": "results",
       "src": "/images/projects/valemart/results.webp",
       "alt": "Evaluation results for Vale Mart: word search, photo search, recommendations, Indonesian words and speed",
-      "caption": "Evaluation on 29,683 products: search quality, Indonesian words one by one, and speed on an RTX 3050 laptop"
+      "caption": "Evaluation on 29,683 products with a fixed test set: search quality, Indonesian words one by one, and speed on an RTX 3050 laptop"
+    },
+    {
+      "id": "findings",
+      "src": "/images/projects/valemart/findings.webp",
+      "alt": "Detailed evaluation for Vale Mart: photo search per distortion, BGE-M3 against SigLIP 2 for words, five rerankers compared with none, and where Indonesian queries lose accuracy",
+      "caption": "Inside the evaluation: each photo distortion, why words use BGE-M3, which reranker, and where Indonesian is lost"
+    },
+    {
+      "id": "profiling",
+      "src": "/images/projects/valemart/profiling.webp",
+      "alt": "Latency profile for Vale Mart: time per stage for each search mode, percentiles, hosted against local reranker, and a GPU memory fix",
+      "caption": "Where the time goes: Pinecone and the reranker take about 90% of a search; the embedding models take under 10%"
     }
   ]
 },
