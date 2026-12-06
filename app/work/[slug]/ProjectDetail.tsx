@@ -53,6 +53,12 @@ export default function ProjectDetail({ project }: { project: ProjectData }) {
     setLightboxIndex(idx);
     setLightboxOpen(true);
   };
+
+  // For inline links in the copy, e.g. [the full results](#results)
+  const openGalleryImage = (id: string) => {
+    const idx = project.gallery.findIndex((g) => g.id === id);
+    if (idx !== -1) openLightbox(idx);
+  };
   // ────────────────────────────────
 
   // Scroll spy for gallery dots
@@ -218,7 +224,9 @@ export default function ProjectDetail({ project }: { project: ProjectData }) {
               </div>
               <div className={styles.twoColItem}>
                 <h3 className={styles.colHeading}>Results</h3>
-                <p className={styles.bodyText}><RichText text={project.results} /></p>
+                <p className={styles.bodyText}>
+                  <RichText text={project.results} onOpenImage={openGalleryImage} />
+                </p>
               </div>
             </div>
           </div>

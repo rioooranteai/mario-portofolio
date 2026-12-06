@@ -2,13 +2,20 @@ import { Fragment } from "react";
 import styles from "./ProjectDetail.module.css";
 
 /**
- * Renders project copy with inline source links written as
+ * Renders project copy with two kinds of inline links:
  *   [text the reader hovers](https://source.url "Source name")
- * Hover or keyboard focus shows the source name; clicking opens it.
+ *     a source link: hover or keyboard focus shows the source name; clicking opens it.
+ *   [text](#gallery-id)
+ *     opens that gallery image in the lightbox (needs `onOpenImage`).
  */
-const LINK = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)(?:\s+"([^"]*)")?\)/g;
+const LINK = /\[([^\]]+)\]\((https?:\/\/[^\s)]+|#[\w-]+)(?:\s+"([^"]*)")?\)/g;
 
-export default function RichText({ text }: { text: string }) {
+interface RichTextProps {
+  text: string;
+  onOpenImage?: (id: string) => void;
+}
+
+export default function RichText({ text, onOpenImage }: RichTextProps) {
   const parts: React.ReactNode[] = [];
   let last = 0;
 
@@ -16,19 +23,38 @@ export default function RichText({ text }: { text: string }) {
     const [whole, label, href, source] = m;
     const start = m.index ?? 0;
     if (start > last) parts.push(text.slice(last, start));
-    parts.push(
-      <a
-        key={start}
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={styles.cite}
-        data-source={source || undefined}
-        aria-label={source ? `${label} (source: ${source}, opens in a new tab)` : undefined}
-      >
-        {label}
-      </a>,
-    );
+
+    if (href.startsWith("#")) {
+      const id = href.slice(1);
+      parts.push(
+        onOpenImage ? (
+          <button
+            key={start}
+            type="button"
+            className={styles.imageLink}
+            onClick={() => onOpenImage(id)}
+          >
+            {label}
+          </button>
+        ) : (
+          label
+        ),
+      );
+    } else {
+      parts.push(
+        <a
+          key={start}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.cite}
+          data-source={source || undefined}
+          aria-label={source ? `${label} (source: ${source}, opens in a new tab)` : undefined}
+        >
+          {label}
+        </a>,
+      );
+    }
     last = start + whole.length;
   }
   if (last < text.length) parts.push(text.slice(last));
