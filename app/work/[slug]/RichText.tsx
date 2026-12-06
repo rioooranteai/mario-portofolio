@@ -26,16 +26,22 @@ export default function RichText({ text, onOpenImage }: RichTextProps) {
 
     if (href.startsWith("#")) {
       const id = href.slice(1);
+      // A real inline link (not a <button>), so a long label wraps with the sentence
+      // instead of jumping to a line of its own.
       parts.push(
         onOpenImage ? (
-          <button
+          <a
             key={start}
-            type="button"
+            href={`#${id}`}
             className={styles.imageLink}
-            onClick={() => onOpenImage(id)}
+            aria-haspopup="dialog"
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenImage(id);
+            }}
           >
             {label}
-          </button>
+          </a>
         ) : (
           label
         ),

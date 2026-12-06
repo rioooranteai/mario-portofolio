@@ -709,11 +709,7 @@
 
 /* Inline link that opens a gallery image in the lightbox */
 .imageLink {
-  font: inherit;
   color: #d4a843;
-  background: none;
-  border: none;
-  padding: 0;
   cursor: zoom-in;
   text-decoration: underline;
   text-decoration-color: rgba(212, 168, 67, 0.6);
