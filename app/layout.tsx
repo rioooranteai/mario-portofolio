@@ -3,6 +3,7 @@ import { DM_Sans, Syne } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
+import { OG_IMAGE, SITE_URL } from "@/lib/site";
 
 // Fonts are downloaded at build time and served from this site, so the first
 // paint no longer waits on stylesheets from two other servers.
@@ -31,9 +32,16 @@ const clash = localFont({
   adjustFontFallback: "Arial",
 });
 
-export const metadata: Metadata = {
-  title: "Mario Rante — AI Engineer & Data Analyst",
-  description: "Personal portfolio of riooorante — analyst, AI researcher and builder of data-driven products.",
+export const metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: "Mario Valerian Rante Ta'dung — AI Engineer",
+  description: "AI Engineer building LLM apps, RAG pipelines, and agentic systems. Projects include ArgosAI, Pemini, and ValeMart.",
+  openGraph: {
+    title: "Mario Valerian Rante Ta'dung — AI Engineer",
+    description: "LLM apps, RAG, and agentic systems.",
+    images: [OG_IMAGE],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
