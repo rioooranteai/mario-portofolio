@@ -17,7 +17,11 @@ export async function generateMetadata(
   if (!project) return {};
 
   const title = `${project.secondaryTitle} | Mario Rante`;
-  const description = describe(project.overview, project.techStack);
+  // seoDescription is optional, for projects whose first sentence is too long
+  // for a search snippet (about 155 characters).
+  const description =
+    ("seoDescription" in project ? project.seoDescription : undefined) ??
+    describe(project.overview, project.techStack);
   const url = `/work/${slug}`;
   return {
     title,
