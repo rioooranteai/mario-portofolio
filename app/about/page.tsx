@@ -15,6 +15,7 @@ import {
 export const metadata: Metadata = {
   title: "About — riooorante",
   description: `${profile.name}, ${profile.role} based in ${profile.location}.`,
+  alternates: { canonical: "/about" },
 };
 
 function SectionLabel({ index, text }: { index: string; text: string }) {

@@ -7,6 +7,7 @@ import { getAllPosts, formatDate } from "@/lib/blog";
 export const metadata: Metadata = {
   title: "Blog — Mario Rante",
   description: "Articles by riooorante on AI engineering, data analysis and the projects behind them.",
+  alternates: { canonical: "/blog" },
 };
 
 export default function BlogPage() {

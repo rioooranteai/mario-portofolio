@@ -19,7 +19,11 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const post = getPost((await params).slug);
   if (!post) return {};
-  return { title: `${post.title} — Mario Rante`, description: post.description };
+  return {
+    title: `${post.title} — Mario Rante`,
+    description: post.description,
+    alternates: { canonical: `/blog/${post.slug}` },
+  };
 }
 
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {

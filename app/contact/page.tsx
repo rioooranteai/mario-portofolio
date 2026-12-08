@@ -6,6 +6,7 @@ import SiteFooter from "@/components/SiteFooter";
 export const metadata: Metadata = {
   title: "Contact — riooorante",
   description: `Get in touch with ${profile.name} by email or LinkedIn.`,
+  alternates: { canonical: "/contact" },
 };
 
 const elsewhere = [

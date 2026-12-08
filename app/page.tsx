@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "./page.module.css";
 import projects from "@/data/projects.json";
@@ -6,6 +7,10 @@ import SiteFooter from "@/components/SiteFooter";
 import { gmailComposeUrl } from "@/data/profile";
 import HomeMotion from "./HomeMotion";
 import { DETECTIONS } from "./detections";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const FEATURED = ["argos", "valemart", "safana"];
 
