@@ -354,7 +354,7 @@
     "category": "AI Personal Finance",
     "year": "2026 Ongoing",
     "thumbnail": "/images/projects/pocketly/thumbnail.webp",
-    "github": "https://github.com/rioooranteai/pocketly",
+    "github": "https://github.com/rioooranteai/pocketly-frontend",
     "overview": "Pocketly is a personal finance app I am building on my own, to help people in Indonesia stay in control of their money with as little effort as possible. It turns a photo of a receipt into a categorised transaction, and it is moving towards an AI assistant that tells you whether a purchase is safe before the money is spent. I am using it to learn how to build AI features outside Python, so the backend is written in Go, with a Next.js and TypeScript frontend. It is still a work in progress, and it is the most carefully managed project I have built so far.",
     "problem": "Borrowing for everyday spending has become easy in Indonesia. Bank paylater accounts reached [32.8 million, with Rp30.71 trillion outstanding, by June 2026](https://keuangan.kontan.co.id/news/pengguna-paylater-bank-capai-328-juta-outstanding-tembus-rp-3071-triliun \"OJK (2026), via Kontan\"), 33.5% more than a year earlier. Understanding has not kept pace with access, as the national [financial literacy index was 66.46% in 2025, against a financial inclusion index of 80.51%](https://keuangan.kontan.co.id/news/hasil-snlik-2025-indeks-literasi-keuangan-6646-dan-inklusi-keuangan-8051 \"OJK SNLIK (2025), via Kontan\"). Many people use financial products they do not fully understand. Budgeting apps usually ask for the opposite of what a busy person will do. They ask you to type in every purchase, then read charts to work out whether they can still afford something.",
     "solution": "I started with the part that removes the most typing. A user takes a photo of a receipt, and the Go backend, built with Gin, sends it to an OpenAI vision model that reads the merchant name and the line items. A second call picks one category from a fixed list, using the merchant and the item names, and the transaction is saved with GORM in SQLite. The backend follows clean architecture. The use cases depend only on small interfaces, and one bootstrap function wires in OpenAI, Argon2 password hashing, JWT and the database, so a provider can be swapped by writing one adapter. The frontend is built with Next.js, TypeScript, TanStack Query and Zustand, in Indonesian and English. Its home screen is designed to turn income, bills and savings targets into one safe amount to spend today, shown as Safe, Careful or Stop. The next piece is an assistant for the question 'can I buy this?'. Its design uses a small LLM as a router and a semantic layer, so the model chooses a metric and Go writes the SQL, instead of the model writing SQL itself.",
@@ -402,7 +402,7 @@
     "category": "AI Plant Disease Detection",
     "year": "2024",
     "thumbnail": "/images/projects/leafscan/thumbnail.webp",
-    "github": "https://github.com/rioooranteai/Project-LeafScan",
+    "github": "https://github.com/rioooranteai/leafscan",
     "video": {
       "src": "/images/projects/leafscan/showcase.mp4",
       "poster": "/images/projects/leafscan/showcase-poster.webp"
