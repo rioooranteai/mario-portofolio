@@ -1,6 +1,8 @@
-# riooorante — Portfolio
+# Mario Valerian Rante Ta'dung — Portfolio
 
 Personal portfolio site built with Next.js (App Router), React 19, GSAP and Tailwind CSS, exported as a static site and deployed to GitHub Pages.
+
+**Live site:** https://rioooranteai.github.io/mario-portofolio/
 
 ## Development
 
