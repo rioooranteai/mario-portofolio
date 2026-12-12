@@ -1,7 +1,7 @@
 export const profile = {
   name: "Mario Valerian Rante Ta'dung",
   shortName: "Mario",
-  handle: "riooorante",
+  handle: "rioooranteai",
   role: "AI Engineer & Data Analyst",
   email: "rantetadung.labs@gmail.com",
   location: "Makassar, Indonesia",
@@ -65,7 +65,7 @@ export const experiences: Experience[] = [
     period: "Feb 2025 — Jul 2025",
     points: [
       "Led a team of six building Safana, an AI system for detecting endangered Indonesian wildlife, coordinating ML, frontend and backend work.",
-      "Trained a RetinaNet (ResNet-50) detector for 11 species on a custom 8,000+ image dataset, reaching 89% AP@50.",
+      "Trained a RetinaNet (ResNet-50) detector for 11 species on a custom 8,000+ image dataset, reaching 88% AP@50 on the validation set.",
       "Deployed it on Azure with a FastAPI backend and tested it in the field with 20 elementary school students during community service (KKN).",
     ],
   },
